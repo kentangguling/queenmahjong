@@ -212,6 +212,19 @@ main{padding-bottom:120px}
 .skwb:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #skss{line-height:1.7}#skss i{color:#ffb8b0;font-style:normal}
 @media (max-width:360px){.skwb{width:33px;height:42px;font-size:18px}.skwp{gap:4px}.skseat{padding:8px 10px;gap:8px}}
+.skbtn.czopen{width:100%;margin-top:10px;border-color:var(--faan);color:var(--faan)}
+.czlink{appearance:none;background:none;border:0;color:var(--faan);font:700 15px 'Bricolage Grotesque',system-ui,sans-serif;text-decoration:underline;padding:12px 0 0;cursor:pointer;min-height:44px}
+.czt{appearance:none;background:none;border:0;padding:0;cursor:pointer;border-radius:6px}.czt:disabled{opacity:.3;cursor:not-allowed}.czt:focus-visible{outline:2px solid var(--faan);outline-offset:2px}
+.czt .t{--w:32px}.czt.on .t{box-shadow:0 3px 0 var(--edge),0 0 0 3px var(--faan)}
+.czrow{display:flex;flex-wrap:wrap;gap:6px 5px}
+.czhand,.czfl{display:flex;flex-wrap:wrap;gap:6px 3px;min-height:52px;padding:10px;background:var(--felt);border:1px solid var(--edge);border-radius:10px}.czfl{margin-top:8px;min-height:0}
+.czempty{margin:0;color:var(--mute);font-size:14px;align-self:center}
+.czclr{appearance:none;background:none;border:0;color:#ffb8b0;font:700 13px 'Bricolage Grotesque',system-ui,sans-serif;float:right;cursor:pointer;padding:0}.czclr:disabled{opacity:.35}
+.czres{background:#0c3d2d;border:1px solid var(--edge);border-radius:12px;padding:14px 16px;position:sticky;top:58px;z-index:1;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.czmsg{margin:0;color:var(--ink);font-size:15px}
+.czbig{display:flex;align-items:baseline;gap:8px}.czbig b{font:700 44px/1 'Playfair Display',Georgia,serif;color:var(--faan)}.czbig span{color:var(--mute);font-weight:700}
+.czres ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.czres li{background:rgba(12,61,45,.9);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink)}.czres li b{color:var(--faan);margin-left:6px}
+.czwarn{color:#ffb8b0}.czres .skbtn.go{margin-top:12px}
 @media (max-width:520px){.tabs{grid-template-columns:repeat(4,1fr)}.tabs a{font-size:12px}.skt{font-size:32px}.skbtn{padding:10px 12px}}
 .ig{display:inline-flex;align-items:center;gap:8px;color:var(--faan);text-decoration:none;border:1px solid var(--edge);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;background:rgba(12,61,45,.6)}
 .igtop{display:flex;justify-content:center;margin:4px 0 14px}
@@ -331,7 +344,7 @@ const formHTML=()=>{let h=`${statusHTML()}<div class="skrow" style="margin-top:1
  if(fm.m==='w'){h+=`<div class="skl">Pemenang</div><div class="skrow">${pls('w',fm.w,-1)}</div>
  <div class="skl">Cara menang</div><div class="skrow">${seg('sd','1','Ambil sendiri',fm.sd)}${seg('sd','0','Buangan',!fm.sd)}</div>`;
  if(!fm.sd)h+=`<div class="skl">Pembuang</div><div class="skrow">${pls('d',fm.d,fm.w)}</div>`;
- h+=`<div class="skl">Jumlah faan (minimal 3, maksimal 10)</div><div class="skrow">${[3,4,5,6,7,8,9,10].map(f=>seg('f',f,f===10?'10+':f,fm.f===f,' fq')).join('')}</div>`;
+ h+=`<div class="skl">Jumlah faan (minimal 3, maksimal 10)</div><div class="skrow">${[3,4,5,6,7,8,9,10].map(f=>seg('f',f,f===10?'10+':f,fm.f===f,' fq')).join('')}</div><button type="button" class="czlink" data-a="cz" data-v="openf">Belum tahu? Hitung faan dari ubin</button>`;
  if(valid()){const dl=calc(fm.w,fm.sd,fm.d,fm.f);h+=`<div class="skp" style="grid-template-columns:repeat(${st.names.length},1fr)" aria-live="polite">${dl.map((x,i)=>`<div><span>${esc(nm(i))}</span><b class="${sgn(x)}">${x?fmt(x):'0'}</b></div>`).join('')}</div>`}}
  else h+=`<p class="sknote">Ronde seri tercatat tanpa perubahan poin.</p>`;
  return h+(gstate().over?`<p class="sknote">Permainan sudah selesai (semua angin ronde). Batalkan ronde terakhir atau mulai permainan baru.</p>`:'')+`<button type="button" class="skbtn go" data-a="save"${valid()&&!gstate().over?'':' disabled'}>Simpan ronde</button>`};
@@ -343,21 +356,109 @@ const histHTML=()=>{const R=st.rounds;let h='';
  return h};
 const tblHTML=()=>`<div class="skt2" role="table" aria-label="Tabel konversi faan ke poin"><div class="tr" role="row"><span>Faan</span><span>Buangan<br>(pembuang bayar semua)</span><span>Ambil sendiri<br>(tiap lawan bayar)</span></div>${Object.keys(TB).map(f=>{const [a,b]=TB[f];return `<div class="tr${f==10?' lm':''}" role="row"><span class="fn">${f==10?'10+':f}${f==10?'<small>batas</small>':''}</span><span class="v">${a}<i style="width:${a/512*100}%"></i></span><span class="v">${b}<small>pemenang terima ${3*b}</small></span></div>`}).join('')}</div>
 <p class="sknote"><b>Setengah pedas (半辣上), tembak penuh (全銃).</b> Minimal <b>3 faan</b> untuk menang. Faan di atas 10, termasuk limit hand 13 faan, tetap dihitung <b>10</b>. Pada ambil sendiri, pemenang menerima nilai per lawan × jumlah lawan (3× untuk 4 pemain; tabel ini untuk 4 pemain). Posisi dealer tidak menambah pengali.</p>`;
-const ttl={f:'Catat skor',h:'Riwayat ronde',r:'Aturan HKMA',n:'Permainan baru'};
+const ttl={c:'Hitung faan',f:'Catat skor',h:'Riwayat ronde',r:'Aturan HKMA',n:'Permainan baru'};
 let md=null,nn=4,dn=0,dnm=[],drp='none',dps=[0,1,2,3];
 const newHTML=()=>`<div class="skl">Jumlah pemain</div><div class="skrow">${[2,3,4].map(k=>seg('np',k,k+' pemain',nn===k)).join('')}</div><div class="skl">Dealer bertahan</div><div class="skrow">${seg('rp','none','Tidak pernah',drp==='none')}${seg('rp','win','Jika dealer menang',drp==='win')}${seg('rp','windraw','Jika dealer menang atau seri',drp==='windraw')}</div><p class="sknote" style="margin-top:8px">${drp==='none'?`Dealer selalu pindah setiap ronde, jadi angin ronde berganti tiap ${nn} ronde.`:`Angin ronde berganti setelah semua pemain pernah menjadi dealer; ronde saat dealer bertahan tidak dihitung.`}</p><div class="skl">Angin kursi tiap pemain</div><div class="skseats">${Array.from({length:nn},(_,k)=>`<div class="skseat"><input class="skdn" data-k="${k}" maxlength="14" value="${esc(dnm[k])}" placeholder="Pemain ${k+1}" aria-label="Nama pemain ${k+1}"><div class="skwp" role="group" aria-label="Angin kursi pemain ${k+1}">${[0,1,2,3].map(w=>`<button type="button" class="skwb${dps[k]===w?' on':''}" data-a="wp" data-i="${k}" data-v="${w}" aria-pressed="${dps[k]===w}" aria-label="Angin ${WN[w]}">${WC[w]}</button>`).join('')}</div></div>`).join('')}</div><button type="button" class="skbtn sm" data-a="shuf" style="margin-top:10px">Acak angin kursi</button><p class="sknote" id="skss">${seatSum()}</p>${dps.slice(0,nn).includes(0)?'':'<p class="sknote" style="color:#ffb8b0">Angin Timur harus diisi karena menjadi dealer pertama.</p>'}<p class="sknote">Pemain di Angin Timur menjadi dealer pertama. Giliran dealer berputar Timur → Selatan → Barat → Utara dan melewati kursi kosong. Angin ronde berputar Timur → Selatan → Barat → Utara lalu kembali ke Timur, dan ronde bisa terus berlanjut. Semua ronde akan <b>dihapus</b>.</p><button type="button" class="skbtn go dg2" data-a="newgo"${dps.slice(0,nn).includes(0)?'':' disabled'}>Mulai permainan baru</button>`;
 const seatSum=()=>[0,1,2,3].map(w=>{const k=dps.slice(0,nn).indexOf(w);return `${WC[w]} <b>${WN[w]}</b>: ${k<0?'<i>kosong</i>':esc(String(dnm[k]||'').trim()||'Pemain '+(k+1))}`}).join('<br>');
-const modalBody=()=>md==='f'?`<div id="skf">${formHTML()}</div>`:md==='h'?`<div id="skh">${histHTML()}</div>`:md==='n'?newHTML():tblHTML();
+const modalBody=()=>md==='c'?czHTML():md==='f'?`<div id="skf">${formHTML()}</div>`:md==='h'?`<div id="skh">${histHTML()}</div>`:md==='n'?newHTML():tblHTML();
 function renderModal(){const o=document.getElementById('skov');if(!o)return;if(!md){o.hidden=true;o.innerHTML='';document.body.style.overflow='';return}
  o.hidden=false;o.innerHTML=`<div class="skpn" role="dialog" aria-modal="true" aria-label="${ttl[md]}"><div class="skph"><h3>${ttl[md]}</h3><button type="button" class="skbtn sm" data-a="close">Tutup</button></div><div class="skpb">${modalBody()}</div></div>`;document.body.style.overflow='hidden';const c=o.querySelector('[data-a=close]');if(c)c.focus()}
 function renderScore(){md=null;document.body.style.overflow='';document.getElementById('list').innerHTML=`<h2 class="grp">Papan skor</h2><div id="skst">${statusHTML()}</div><div class="skb" id="skb">${boardHTML()}</div>
-<div class="skacts"><button type="button" class="skbtn go" data-a="open" data-v="f">Catat skor</button><div class="skrow"><button type="button" class="skbtn" data-a="open" data-v="h">Riwayat ronde</button><button type="button" class="skbtn" data-a="open" data-v="r">Aturan HKMA</button></div><button type="button" class="skbtn dg newb" data-a="open" data-v="n">Permainan baru</button></div><div class="skov" id="skov" hidden></div>`}
+<div class="skacts"><button type="button" class="skbtn go" data-a="open" data-v="f">Catat skor</button><button type="button" class="skbtn czopen" data-a="cz" data-v="open">Hitung faan dari ubin</button><div class="skrow"><button type="button" class="skbtn" data-a="open" data-v="h">Riwayat ronde</button><button type="button" class="skbtn" data-a="open" data-v="r">Aturan HKMA</button></div><button type="button" class="skbtn dg newb" data-a="open" data-v="n">Permainan baru</button></div><div class="skov" id="skov" hidden></div>`}
+const CZS=['m','p','s'],CZH='ESWNRGB',CZW='ESWN';
+const czAll=[...CZS.flatMap(k=>[1,2,3,4,5,6,7,8,9].map(n=>n+k)),...CZH];
+const czIsH=c=>CZH.includes(c),czTerm=c=>!czIsH(c)&&(c[0]==='1'||c[0]==='9'),czNext=c=>!czIsH(c)&&+c[0]<9?(+c[0]+1)+c[1]:null;
+const czCount=h=>{const o={};for(const c of h)o[c]=(o[c]||0)+1;return o};
+function czSets(cnt,acc,out){const c=czAll.find(x=>cnt[x]>0);if(!c){out.push(acc.slice());return}
+ if(cnt[c]>=3){cnt[c]-=3;acc.push({t:'p',c});czSets(cnt,acc,out);acc.pop();cnt[c]+=3}
+ const b=czNext(c),d=b&&czNext(b);if(d&&cnt[b]>0&&cnt[d]>0){cnt[c]--;cnt[b]--;cnt[d]--;acc.push({t:'c',c});czSets(cnt,acc,out);acc.pop();cnt[c]++;cnt[b]++;cnt[d]++}}
+function czDecomp(h){const cnt=czCount(h),n=h.length,k=n-14,out=[];if(k<0||k>4)return out;
+ const quads=czAll.filter(c=>cnt[c]===4);
+ const combos=(arr,r)=>r===0?[[]]:arr.flatMap((x,i)=>combos(arr.slice(i+1),r-1).map(y=>[x,...y]));
+ for(const ks of combos(quads,k)){const c2={...cnt};ks.forEach(x=>c2[x]-=4);
+  for(const p of czAll.filter(x=>c2[x]>=2)){c2[p]-=2;const res=[];czSets(c2,[],res);c2[p]+=2;
+   res.filter(r=>r.length===4-k).forEach(r=>out.push({sets:[...ks.map(c=>({t:'k',c})),...r],pair:p}))}}
+ return out}
+function czScore(h,o){// o: sd, sw, rw (codes), cc, rob, last, sp(0/1/2), pw, fl (codes)
+ const cnt=czCount(h),n=h.length,cands=[];
+ const cond=(list,concBonus)=>{if(o.sd)list.push(['Ambil Sendiri',1]);if(o.cc&&concBonus)list.push(['Tangan Tertutup',1]);if(o.rob)list.push(['Merampas Kong',1]);if(o.last)list.push(['Menang dari Ubin Terakhir',1]);
+  const si=CZW.indexOf(o.sw)+1,F='JKLM',S='TUVX',fl=o.fl||[];if(!fl.length)list.push(['Tanpa Bunga/Musim',1]);
+  const hasF=F.split('').filter(x=>fl.includes(x)),hasS=S.split('').filter(x=>fl.includes(x));
+  if(hasF.length===4)list.push(['Semua Bunga',2]);else if(fl.includes(F[si-1]))list.push(['Bunga Angin Sendiri',1]);
+  if(hasS.length===4)list.push(['Semua Musim',2]);else if(fl.includes(S[si-1]))list.push(['Musim Angin Sendiri',1]);return list};
+ const suitInfo=()=>{const suits=new Set(h.filter(c=>!czIsH(c)).map(c=>c[1])),hon=h.some(czIsH);return{suits,hon,allTH:h.every(c=>czIsH(c)||czTerm(c))}};
+ if(o.sp)cands.push({limit:13,items:[[o.sp===1?'Tangan Langit':'Tangan Bumi',13]]});
+ // thirteen orphans
+ const TO=['1m','9m','1p','9p','1s','9s',...CZH];
+ if(n===14&&TO.every(c=>cnt[c]>=1)&&h.every(c=>TO.includes(c)))cands.push({limit:13,items:[['Thirteen Orphans',13]]});
+ const {suits,hon,allTH}=suitInfo();
+ // seven pairs
+ if(n===14&&Object.values(cnt).every(v=>v%2===0)){const it=[['Seven Pairs',4]];
+  if(suits.size===1&&!hon)it.push(['All one suit',7]);else if(suits.size===1&&hon)it.push(['Mixed one suit',3]);
+  if(allTH&&suits.size>0&&hon)it.push(['Mixed Orphans',1]);
+  if(suits.size===0)cands.push({limit:10,items:[['All Honor Tiles',10]]});else cands.push({items:cond(it,false)})}
+ for(const d of czDecomp(h)){const S=d.sets,P=S.filter(x=>x.t!=='c'),wp=P.filter(x=>CZW.includes(x.c)),dp=P.filter(x=>'RGB'.includes(x.c)),allP=P.length===4,allC=S.every(x=>x.t==='c');
+  const lim=[];if(wp.length===4)lim.push(['Great Winds',13]);if(S.filter(x=>x.t==='k').length===4)lim.push(['All Kongs',13]);
+  if(suits.size===0)lim.push(['All Honor Tiles',10]);if(allP&&!hon&&h.every(czTerm))lim.push(['All Terminals',10]);
+  if(allP&&o.cc&&(o.sd||o.pw))lim.push(['All Concealed Pong',10]);
+  if(o.cc&&n===14&&suits.size===1&&!hon){const k=[...suits][0],q=c=>cnt[c+k]||0;if(q(1)>=3&&q(9)>=3&&[2,3,4,5,6,7,8].every(x=>q(x)>=1))lim.push(['Nine Gates',10])}
+  if(lim.length){lim.sort((a,b)=>b[1]-a[1]);cands.push({limit:lim[0][1],items:[lim[0]]});continue}
+  const it=[];if(allC)it.push(['All in Chow',1]);if(allP)it.push(['All in Pong',3]);
+  const sw3=wp.length===3&&CZW.includes(d.pair);
+  if(dp.length===3)it.push(['Great Dragons',8]);else if(dp.length===2&&'RGB'.includes(d.pair))it.push(['Small Dragons',5]);else dp.forEach(()=>it.push(['Naga',1]));
+  if(sw3)it.push(['Small Winds',6]);
+  if(suits.size===1&&!hon)it.push(['All one suit',7]);else if(suits.size===1&&hon&&!sw3)it.push(['Mixed one suit',3]);
+  if(allTH&&hon&&suits.size>0)it.push(['Mixed Orphans',1]);
+  if(P.some(x=>x.c===o.sw))it.push(['Angin Kursi',1]);if(P.some(x=>x.c===o.rw))it.push(['Angin Ronde',1]);
+  cands.push({items:cond(it,true),d})}
+ if(!cands.length)return null;
+ cands.forEach(c=>c.total=c.limit||c.items.reduce((s,x)=>s+x[1],0));
+ cands.sort((a,b)=>b.total-a.total);return cands[0]}
+let cz={h:[],fl:[],sd:true,sw:'E',rw:'E',cc:false,rob:false,last:false,sp:0,pw:false,from:null};
+const czSort=h=>h.slice().sort((a,b)=>czAll.indexOf(a)-czAll.indexOf(b));
+const czBtn=(v,inner,on,dis,lbl)=>`<button type="button" class="czt${on?' on':''}" data-a="cz" data-v="${v}"${dis?' disabled':''} aria-label="${lbl}">${inner}</button>`;
+const czNames={m:'Karakter',p:'Lingkaran',s:'Bambu'};
+function czInit(fromForm){const g=gstate();cz={h:[],fl:[],sd:true,sw:'E',rw:CZW[g.wind]||'E',cc:false,rob:false,last:false,sp:0,pw:false,from:fromForm?'f':null};
+ if(fromForm){cz.sd=fm.sd;if(fm.w>=0)cz.sw=CZW[swOf(fm.w,g)]}}
+function czHTML(){const cnt=czCount(cz.h),n=cz.h.length,full=n>=18,k=Math.max(0,n-14);
+ const hand=n?czSort(cz.h).map(c=>czBtn('rm:'+c,tile(c),false,false,'Hapus '+c)).join(''):'<p class="czempty">Ketuk ubin di bawah untuk menambahkan.</p>';
+ const fl=cz.fl.length?`<div class="czfl">${cz.fl.map(c=>czBtn('rf:'+c,tile(c),false,false,'Hapus bunga')).join('')}</div>`:'';
+ let pick='';for(const s of CZS)pick+=`<div class="skl">${czNames[s]}</div><div class="czrow">${[1,2,3,4,5,6,7,8,9].map(x=>czBtn('add:'+x+s,tile(x+s),false,full||(cnt[x+s]||0)>=4,x+' '+czNames[s])).join('')}</div>`;
+ pick+=`<div class="skl">Angin dan Naga</div><div class="czrow">${CZH.split('').map(c=>czBtn('add:'+c,tile(c),false,full||(cnt[c]||0)>=4,c)).join('')}</div>`;
+ pick+=`<div class="skl">Bunga dan Musim</div><div class="czrow">${'JKLMTUVX'.split('').map(c=>czBtn('fl:'+c,tile(c),cz.fl.includes(c),false,'Bunga '+c)).join('')}</div>`;
+ const w4=(key,val)=>CZW.split('').map((c,i)=>seg('cz',key+':'+c,WC[i]+' '+WN[i],val===c)).join('');
+ const r=n>=14?czScore(cz.h,cz):null;
+ let res;
+ if(n<14)res=`<div class="czres"><p class="czmsg">Pilih ${14-n} ubin lagi${n?'':' (14 ubin, ditambah 1 untuk setiap kong)'}.</p></div>`;
+ else if(!r)res=`<div class="czres"><p class="czmsg">Ubin ini belum membentuk tangan menang. Periksa lagi ubinnya${k?', atau kong-nya':''}.</p></div>`;
+ else{const f=r.total,cap=Math.min(f,10);
+  res=`<div class="czres" aria-live="polite"><div class="czbig"><b>${f}</b><span>faan${r.limit?' · limit':''}</span></div><ul>${r.items.map(([a,v])=>`<li><span>${a}</span><b>${v}</b></li>`).join('')}</ul>${f>10?'<p class="sknote">Lebih dari 10 faan dihitung <b>10</b> (batas HKMA).</p>':''}${f<3?'<p class="sknote czwarn">Kurang dari <b>3 faan</b>: belum cukup untuk menang.</p>':''}${cz.from==='f'&&f>=3?`<button type="button" class="skbtn go" data-a="cz" data-v="use">Pakai ${cap===10&&f>10?'10+':cap} faan di Catat skor</button>`:''}</div>`}
+ const showPw=cz.cc&&!cz.sd&&n>=14;
+ return `${res}<div class="skl">Tangan (${n}${k?` · ${k} kong`:''}) <button type="button" class="czclr" data-a="cz" data-v="clr"${n||cz.fl.length?'':' disabled'}>Hapus semua</button></div><div class="czhand">${hand}</div>${fl}
+<p class="sknote" style="margin-top:6px">Ketuk ubin di tangan untuk menghapusnya. Untuk kong, masukkan keempat ubinnya.</p>${pick}
+<div class="skl">Cara menang</div><div class="skrow">${seg('cz','sd:1','Ambil sendiri',cz.sd)}${seg('cz','sd:0','Buangan',!cz.sd)}</div>
+<div class="skl">Angin kursi pemenang</div><div class="skrow">${w4('sw',cz.sw)}</div>
+<div class="skl">Angin ronde</div><div class="skrow">${w4('rw',cz.rw)}</div>
+<div class="skl">Lainnya</div><div class="skrow">${seg('cz','cc','Tangan tertutup',cz.cc)}${seg('cz','rob','Merampas kong',cz.rob)}${seg('cz','last','Ubin terakhir',cz.last)}${showPw?seg('cz','pw','Buangan melengkapi pair',cz.pw):''}</div>
+<div class="skrow" style="margin-top:8px">${seg('cz','sp:1','Tangan Langit',cz.sp===1)}${seg('cz','sp:2','Tangan Bumi',cz.sp===2)}</div>`}
+function czAct(v){const [a,x]=v.split(':');
+ if(a==='open'||a==='openf'){czInit(a==='openf');md='c';renderModal();return}
+ if(a==='use'){const r=czScore(cz.h,cz);if(r&&r.total>=3){fm.f=Math.min(r.total,10);md='f';renderModal()}return}
+ if(a==='add'&&cz.h.length<18&&(czCount(cz.h)[x]||0)<4)cz.h.push(x);
+ else if(a==='rm'){const i=cz.h.indexOf(x);if(i>=0)cz.h.splice(i,1)}
+ else if(a==='fl'){cz.fl=cz.fl.includes(x)?cz.fl.filter(y=>y!==x):[...cz.fl,x]}
+ else if(a==='rf')cz.fl=cz.fl.filter(y=>y!==x);
+ else if(a==='clr'){cz.h=[];cz.fl=[]}
+ else if(a==='sd')cz.sd=x==='1';else if(a==='sw')cz.sw=x;else if(a==='rw')cz.rw=x;
+ else if(a==='sp')cz.sp=cz.sp===+x?0:+x;
+ else if(['cc','rob','last','pw'].includes(a))cz[a]=!cz[a];
+ const pb=document.querySelector('.skpb');if(pb){pb.innerHTML=modalBody();const q=[...pb.querySelectorAll('[data-a=cz]')].find(b=>b.dataset.v===v&&!b.disabled);if(q&&a!=='add'&&a!=='rm')q.focus({preventScroll:true})}}
 const $=id=>document.getElementById(id);
 const keyOf=b=>b?[b.dataset.a,b.dataset.i,b.dataset.v].join('|'):'';
 const refForm=()=>{if(!$('skf'))return;const k=keyOf(document.activeElement.closest&&document.activeElement.closest('[data-a]'));$('skf').innerHTML=formHTML();if(k){const n=[...$('skf').querySelectorAll('[data-a]')].find(b=>keyOf(b)===k);if(n&&!n.disabled)n.focus()}};
 const refAll=()=>{$('skst').innerHTML=statusHTML();$('skb').innerHTML=boardHTML();renderModal()};
 $('list').addEventListener('click',e=>{if(cur!=='skor')return;if(e.target.id==='skov'){md=null;renderModal();return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i,v=b.dataset.v;
- if(a==='open'){md=v;if(v==='n'){nn=st.names.length;drp=st.rp;dnm=[0,1,2,3].map(k=>k<nn?st.names[k]:'Pemain '+(k+1));dps=st.pos.concat([0,1,2,3].filter(q=>!st.pos.includes(q)))}renderModal()}else if(a==='close'){md=null;renderModal();const o=document.querySelector('[data-a=open][data-v="'+v+'"]')}else if(a==='m'){fm.m=v;refForm()}else if(a==='w'){fm.w=i;if(fm.d===i)fm.d=-1;refForm()}else if(a==='sd'){fm.sd=v==='1';refForm()}else if(a==='d'){fm.d=i;refForm()}else if(a==='f'){fm.f=+v;refForm()}
+ if(a==='cz'){czAct(v);return}if(a==='open'){md=v;if(v==='n'){nn=st.names.length;drp=st.rp;dnm=[0,1,2,3].map(k=>k<nn?st.names[k]:'Pemain '+(k+1));dps=st.pos.concat([0,1,2,3].filter(q=>!st.pos.includes(q)))}renderModal()}else if(a==='close'){md=null;renderModal();const o=document.querySelector('[data-a=open][data-v="'+v+'"]')}else if(a==='m'){fm.m=v;refForm()}else if(a==='w'){fm.w=i;if(fm.d===i)fm.d=-1;refForm()}else if(a==='sd'){fm.sd=v==='1';refForm()}else if(a==='d'){fm.d=i;refForm()}else if(a==='f'){fm.f=+v;refForm()}
  else if(a==='save'&&valid()&&!gstate().over){st.rounds.push(fm.m==='d'?{t:'d',w:-1,d:-1,f:0,dl:st.names.map(()=>0)}:{t:'w',w:fm.w,d:fm.sd?-1:fm.d,f:fm.f,dl:calc(fm.w,fm.sd,fm.d,fm.f)});fm.w=-1;fm.d=-1;fm.f=0;md=null;sv();refAll()}
  else if(a==='del'){st.rounds.splice(i,1);sv();refAll()}else if(a==='undo'){st.rounds.pop();sv();refAll()}
  else if(a==='np'||a==='shuf'||a==='rp'||a==='wp'){if(a==='np')nn=+v;else if(a==='rp')drp=v;else if(a==='wp'){const o=dps.indexOf(+v);[dps[i],dps[o]]=[dps[o],dps[i]]}else{for(let k=3;k>0;k--){const r=Math.floor(Math.random()*(k+1));[dps[k],dps[r]]=[dps[r],dps[k]]}if(!dps.slice(0,nn).includes(0)){const o=dps.indexOf(0),r=Math.floor(Math.random()*nn);[dps[r],dps[o]]=[dps[o],dps[r]]}}document.querySelector('.skpb').innerHTML=modalBody();const q=document.querySelector(a==='shuf'?'[data-a=shuf]':a==='wp'?'[data-a=wp][data-i="'+i+'"][data-v="'+v+'"]':'[data-a='+a+'][data-v="'+v+'"]');if(q)q.focus()}
