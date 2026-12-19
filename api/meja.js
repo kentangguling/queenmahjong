@@ -1,6 +1,6 @@
 // Meja bersama Queen Mahjong.
-// - Hanya ADMIN (dengan PIN) yang bisa membuat atau menutup meja. PIN diatur di Vercel:
-//   Settings > Environment Variables > ADMIN_PIN.
+// - Hanya ADMIN (dengan password) yang bisa membuat atau menutup meja. Password diatur di Vercel:
+//   Settings > Environment Variables > ADMIN_PASSWORD (nama lama ADMIN_PIN juga diterima).
 // - Setiap meja punya batas waktu (dipilih admin). Setelah habis, meja hilang otomatis.
 // - Semua HP yang bergabung (lewat kode/QR) bisa mencatat dan melihat skor.
 // Penyimpanan: Upstash Redis (Vercel > Storage).
@@ -26,7 +26,7 @@ function findStore(env) {
   return [null, null];
 }
 const [URL_, TOKEN] = findStore(process.env);
-const PIN = process.env.ADMIN_PIN || '';
+const PIN = process.env.ADMIN_PASSWORD || process.env.ADMIN_PIN || '';
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX = 20000;
 const MAX_JAM = 72;

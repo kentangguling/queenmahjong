@@ -628,7 +628,7 @@ const HARI=[1,2,3];
 const admRow=t=>`<div class="trow"><span class="tc">${esc(t.c)}</span><span class="ti"><b>${esc(t.n||'Meja')}</b>sampai ${fmtEnd(t.t)}</span><a class="skbtn sm wa" href="${waUrl(t.c,t.t)}" target="_blank" rel="noopener" aria-label="Kirim kode ${esc(t.c)} lewat WhatsApp">WA</a><button type="button" class="skbtn sm" data-a="aqr" data-v="${esc(t.c)}">QR</button><button type="button" class="skbtn sm" data-a="atutup" data-v="${esc(t.c)}">Tutup</button></div>`;
 function renderAdmin(msg){md=null;document.body.style.overflow='';adm.list=adm.list.filter(t=>t.t>Date.now());admSave();
  const ov='<div class="skov" id="skov" hidden></div>';
- if(!adm.pin){$('lede').textContent='Khusus admin Queen Mahjong.';$('list').innerHTML=`<div class="lb adm"><div class="lbc"><h3>Masuk admin</h3><label class="skl" for="apin">PIN admin</label><div class="jrow"><input id="apin" class="pin" type="password" inputmode="numeric" autocomplete="current-password" enterkeyhint="go"><button type="button" class="skbtn go" data-a="alogin">Masuk</button></div><p class="sknote jmsg" id="amsg" aria-live="polite">${esc(msg||'')}</p></div></div>${ov}`;return}
+ if(!adm.pin){$('lede').textContent='Khusus admin Queen Mahjong.';$('list').innerHTML=`<div class="lb adm"><div class="lbc"><h3>Masuk admin</h3><label class="skl" for="apin">Password admin</label><div class="jrow"><input id="apin" class="pin" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" enterkeyhint="go"><button type="button" class="skbtn go" data-a="alogin">Masuk</button></div><p class="sknote jmsg" id="amsg" aria-live="polite">${esc(msg||'')}</p></div></div>${ov}`;return}
  $('lede').textContent='Buat meja untuk pelanggan, lalu kirim kode atau QR-nya lewat WhatsApp.';
  const nw=admNew&&admNew.t>Date.now()?`<div class="newt"><h3>Meja baru siap</h3><div class="qrw"><div class="qrbox">${qrSVG(joinUrl(admNew.c))}</div><div class="qrt"><p class="qrcode">${esc(admNew.c)}</p><p class="sknote">${esc(admNew.n||'Meja')}<br>Berlaku sampai <b>${fmtEnd(admNew.t)}</b></p></div></div>
 <div class="shr2"><a class="skbtn wa" href="${waUrl(admNew.c,admNew.t)}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><button type="button" class="skbtn" data-a="ashare" data-v="${esc(admNew.c)}">Bagikan gambar QR</button><button type="button" class="skbtn" data-a="ajoin" data-v="${esc(admNew.c)}">Masuk ke meja ini</button></div></div>`:'';
@@ -641,18 +641,18 @@ function renderAdmin(msg){md=null;document.body.style.overflow='';adm.list=adm.l
 <button type="button" class="czlink leave" data-a="alogout">Keluar dari admin</button></div>${ov}`}
 const admApi=b=>fetch('/api/meja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function admAct(a,v){const m=t=>{const e=$('amsg');if(e)e.textContent=t};
- if(a==='alogin'){const pin=($('apin')||{}).value||'';if(!pin)return m('Masukkan PIN.');m('Memeriksa…');
-  try{const r=await admApi({a:'cek',pin});if(r.ok){adm.pin=pin;admSave();renderAdmin()}else m(r.status===503?'PIN admin belum diatur di Vercel (ADMIN_PIN).':'PIN salah.')}catch(e){m('Tidak ada koneksi internet.')}return}
+ if(a==='alogin'){const pin=($('apin')||{}).value||'';if(!pin)return m('Masukkan password.');m('Memeriksa…');
+  try{const r=await admApi({a:'cek',pin});if(r.ok){adm.pin=pin;admSave();renderAdmin()}else m(r.status===503?'Password admin belum diatur di Vercel (ADMIN_PASSWORD).':'Password salah.')}catch(e){m('Tidak ada koneksi internet.')}return}
  if(a==='alogout'){adm.pin='';admNew=null;admSave();renderAdmin();return}
  if(a==='ajam'){admJam=+v;const nm=($('anama')||{}).value;renderAdmin();if(nm)$('anama').value=nm;return}
  if(a==='abuat'){if(admBusy)return;const n=(($('anama')||{}).value||'').trim().slice(0,24);admBusy=true;renderAdmin();$('anama').value=n;let msg='';
   try{const r=await admApi({a:'buat',pin:adm.pin,jam:admJam*24,s:defSt()});const d=await r.json().catch(()=>({}));
    if(r.ok){const t=endOf(d.v);admNew={c:d.c,t,n};adm.list.push(admNew);admSave()}
-   else if(r.status===401){adm.pin='';admSave();msg='PIN sudah diganti. Masuk lagi dengan PIN baru.'}
-   else msg=r.status===503?(d.error==='nopin'?'PIN admin belum diatur di Vercel.':'Penyimpanan meja belum aktif.'):'Gagal membuat meja. Coba lagi.'}catch(e){msg='Tidak ada koneksi internet.'}
+   else if(r.status===401){adm.pin='';admSave();msg='Password sudah diganti. Masuk lagi dengan password baru.'}
+   else msg=r.status===503?(d.error==='nopin'?'Password admin belum diatur di Vercel.':'Penyimpanan meja belum aktif.'):'Gagal membuat meja. Coba lagi.'}catch(e){msg='Tidak ada koneksi internet.'}
   admBusy=false;renderAdmin(msg);if(!msg)$('list').querySelector('.newt').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(a==='atutup'){if(!confirm('Tutup meja '+v+' sekarang? Skor di meja ini akan terhapus.'))return;
-  try{const r=await admApi({a:'tutup',pin:adm.pin,c:v});if(r.ok){adm.list=adm.list.filter(t=>t.c!==v);if(admNew&&admNew.c===v)admNew=null;admSave();renderAdmin('Meja '+v+' sudah ditutup.')}else if(r.status===401){adm.pin='';admSave();renderAdmin('PIN sudah diganti. Masuk lagi.')}else m('Gagal menutup meja.')}catch(e){m('Tidak ada koneksi internet.')}return}
+  try{const r=await admApi({a:'tutup',pin:adm.pin,c:v});if(r.ok){adm.list=adm.list.filter(t=>t.c!==v);if(admNew&&admNew.c===v)admNew=null;admSave();renderAdmin('Meja '+v+' sudah ditutup.')}else if(r.status===401){adm.pin='';admSave();renderAdmin('Password sudah diganti. Masuk lagi.')}else m('Gagal menutup meja.')}catch(e){m('Tidak ada koneksi internet.')}return}
  if(a==='aqr'){const t=adm.list.find(x=>x.c===v);if(!t)return;aqc=t;md='aq';renderModal();return}
  if(a==='ashare'){const t=adm.list.find(x=>x.c===v)||admNew;if(t)shareQR(t.c,t.t);return}
  if(a==='ajoin'){location.hash='#meja='+v;return}}
