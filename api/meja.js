@@ -5,8 +5,17 @@
 // POST /api/meja {c, base, s}       -> simpan jika versi meja masih `base` -> {v};
 //                                      jika HP lain sudah mengubahnya -> 409 {v, s}
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Cari alamat & token Redis, juga jika Vercel menambahkan awalan nama (misalnya MEJA_KV_REST_API_URL).
+function findStore(env) {
+  for (const [u, t] of [['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']]) {
+    if (env[u] && env[t]) return [env[u], env[t]];
+    for (const k of Object.keys(env)) {
+      if (k.endsWith('_' + u)) { const tk = k.slice(0, -u.length) + t; if (env[tk]) return [env[k], env[tk]]; }
+    }
+  }
+  return [null, null];
+}
+const [URL_, TOKEN] = findStore(process.env);
 const TTL = 60 * 60 * 24 * 3; // meja hilang 3 hari setelah perubahan terakhir
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX = 20000;
