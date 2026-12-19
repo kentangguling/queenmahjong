@@ -43,7 +43,7 @@ Instagram: @queenmahjong.kendari (Kendari, Indonesia).
 - `/api/meja` (Vercel function) stores tables in Upstash Redis (env `KV_REST_API_URL`/`KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`, added via Vercel → Storage); the version check runs as a small Lua script (EVAL). Creating/closing needs the admin PIN; anyone with the 4-character code can change that table's scores. A table lives exactly as long as the admin chose (max 72 h); saves keep the remaining time (Redis KEEPTTL). The version string is `<end ms>-<save ms>`, so phones know the end time without an extra command. Without the storage the API answers 503 and the page says "Berbagi skor belum aktif" while scoring still works on that phone.
 
 ## Skor (score keeper, inside the game page)
-- The current table is also cached in localStorage `mj_skor_v1` (that is what "Lanjutkan permainan terakhir" uses).
+- The current table is also cached in localStorage `mj_skor_v1`.
 - Leaderboard: #1 is a big gold "Juara 1" card, others listed by rank; names editable in place. Shows each player's Angin Kursi and who is dealer.
 - Status card: Angin Ronde (東南西北 tile), "Ronde ke-N", dealer, empty seat (for 3 players).
 - Buttons open bottom-sheet pop-ups: **Catat skor** (record round; the faan calculator opens only from its link "Belum tahu? Hitung faan dari ubin", shown once a winner is picked), **Riwayat ronde** (history, delete/undo), **Permainan baru** (new game: 2/3/4 players, choose each player's seat wind 東南西北 with "Acak" shuffle — East must be filled and is first dealer; dealer-stays rule, in this order: Jika dealer menang (default, pre-selected every time the form opens) / Tidak pernah / Jika dealer menang atau seri).
