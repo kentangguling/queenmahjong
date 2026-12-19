@@ -621,10 +621,10 @@ $('list').addEventListener('input',e=>{if(cur!=='main')return;const t=e.target;i
  if(t.classList.contains('skn')){lastType=Date.now();act({t:'name',i:+t.dataset.i,n:t.value.slice(0,14)});refForm();if($('skh'))$('skh').innerHTML=histHTML();if($('skst'))$('skst').innerHTML=statusHTML()}});
 const order=['umum','limit','lain'];let cur=null,indOn=false,lastRule='umum',pendJoin=null;
 const moveInd=()=>{const a=document.querySelector('.tabs a[aria-current=page]:not(.tplay)'),i=document.querySelector('.tabs .ind');if(!a||!i)return;i.style.width=a.offsetWidth+'px';i.style.height=a.offsetHeight+'px';i.style.transform='translate('+a.offsetLeft+'px,'+a.offsetTop+'px)';if(!indOn){indOn=true;requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.add('on')))}};
-const AK='mj_admin_v1';let adm={pin:'',list:[]},admJam=4,admNew=null,admBusy=false,aqc=null;
+const AK='mj_admin_v1';let adm={pin:'',list:[]},admJam=1,admNew=null,admBusy=false,aqc=null;
 try{const p=JSON.parse(localStorage.getItem(AK)||'null');if(p){adm.pin=String(p.pin||'');adm.list=Array.isArray(p.list)?p.list.filter(x=>x&&/^[A-Z0-9]{4,8}$/.test(x.c)):[]}}catch(e){}
 const admSave=()=>{try{localStorage.setItem(AK,JSON.stringify(adm))}catch(e){}};
-const JAMS=[1,2,3,4,6,12,24];
+const HARI=[1,2,3];
 const admRow=t=>`<div class="trow"><span class="tc">${esc(t.c)}</span><span class="ti"><b>${esc(t.n||'Meja')}</b>sampai ${fmtEnd(t.t)}</span><a class="skbtn sm wa" href="${waUrl(t.c,t.t)}" target="_blank" rel="noopener" aria-label="Kirim kode ${esc(t.c)} lewat WhatsApp">WA</a><button type="button" class="skbtn sm" data-a="aqr" data-v="${esc(t.c)}">QR</button><button type="button" class="skbtn sm" data-a="atutup" data-v="${esc(t.c)}">Tutup</button></div>`;
 function renderAdmin(msg){md=null;document.body.style.overflow='';adm.list=adm.list.filter(t=>t.t>Date.now());admSave();
  const ov='<div class="skov" id="skov" hidden></div>';
@@ -634,8 +634,8 @@ function renderAdmin(msg){md=null;document.body.style.overflow='';adm.list=adm.l
 <div class="shr2"><a class="skbtn wa" href="${waUrl(admNew.c,admNew.t)}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><button type="button" class="skbtn" data-a="ashare" data-v="${esc(admNew.c)}">Bagikan gambar QR</button><button type="button" class="skbtn" data-a="ajoin" data-v="${esc(admNew.c)}">Masuk ke meja ini</button></div></div>`:'';
  $('list').innerHTML=`<div class="adm"><h2 class="grp">Buat meja baru</h2>
 <label class="skl" for="anama">Nama meja (opsional, hanya terlihat di HP admin)</label><input id="anama" class="lbl" maxlength="24" placeholder="Contoh: Meja 2 / Pak Budi" autocomplete="off">
-<div class="skl">Batas waktu</div><div class="skrow">${JAMS.map(j=>`<button type="button" class="skbtn${admJam===j?' on':''}" data-a="ajam" data-v="${j}" aria-pressed="${admJam===j}">${j} jam</button>`).join('')}</div>
-<p class="sknote">Meja tertutup otomatis <b>${admJam} jam</b> setelah dibuat. Skor di meja itu ikut terhapus.</p>
+<div class="skl">Batas waktu</div><div class="skrow">${HARI.map(j=>`<button type="button" class="skbtn${admJam===j?' on':''}" data-a="ajam" data-v="${j}" aria-pressed="${admJam===j}">${j} hari</button>`).join('')}</div>
+<p class="sknote">Meja tertutup otomatis <b>${admJam} hari</b> (${admJam*24} jam) setelah dibuat. Paling lama 3 hari. Skor di meja itu ikut terhapus.</p>
 <button type="button" class="skbtn go" data-a="abuat"${admBusy?' disabled':''}>${admBusy?'Membuat…':'Buat meja'}</button><p class="sknote jmsg" id="amsg" aria-live="polite">${esc(msg||'')}</p>${nw}
 <h2 class="grp">Meja aktif</h2>${adm.list.length?`<div class="tlist">${adm.list.slice().sort((a,b)=>a.t-b.t).map(admRow).join('')}</div>`:'<p class="sknote">Belum ada meja aktif yang dibuat dari HP ini.</p>'}
 <button type="button" class="czlink leave" data-a="alogout">Keluar dari admin</button></div>${ov}`}
@@ -646,7 +646,7 @@ async function admAct(a,v){const m=t=>{const e=$('amsg');if(e)e.textContent=t};
  if(a==='alogout'){adm.pin='';admNew=null;admSave();renderAdmin();return}
  if(a==='ajam'){admJam=+v;const nm=($('anama')||{}).value;renderAdmin();if(nm)$('anama').value=nm;return}
  if(a==='abuat'){if(admBusy)return;const n=(($('anama')||{}).value||'').trim().slice(0,24);admBusy=true;renderAdmin();$('anama').value=n;let msg='';
-  try{const r=await admApi({a:'buat',pin:adm.pin,jam:admJam,s:defSt()});const d=await r.json().catch(()=>({}));
+  try{const r=await admApi({a:'buat',pin:adm.pin,jam:admJam*24,s:defSt()});const d=await r.json().catch(()=>({}));
    if(r.ok){const t=endOf(d.v);admNew={c:d.c,t,n};adm.list.push(admNew);admSave()}
    else if(r.status===401){adm.pin='';admSave();msg='PIN sudah diganti. Masuk lagi dengan PIN baru.'}
    else msg=r.status===503?(d.error==='nopin'?'PIN admin belum diatur di Vercel.':'Penyimpanan meja belum aktif.'):'Gagal membuat meja. Coba lagi.'}catch(e){msg='Tidak ada koneksi internet.'}

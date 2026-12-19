@@ -29,7 +29,7 @@ Instagram: @queenmahjong.kendari (Kendari, Indonesia).
 
 ## Admin page (`#admin`, hidden — no link to it anywhere)
 - Only the ADMIN can create tables (owner's choice). Admin opens `<site>/#admin`, logs in with the PIN stored in Vercel env var `ADMIN_PIN` (checked on the server; the PIN is remembered on the admin's phone in localStorage `mj_admin_v1`; wrong PIN waits ~1 s). Never put the PIN in the repo or chat.
-- "Buat meja baru": optional name (only on the admin's phone), time limit chips 1/2/3/4/6/12/24 jam (default 4). The new table card shows QR + code + "Berlaku sampai HH.MM" and buttons: "Kirim lewat WhatsApp" (wa.me link with code, end time and join link), "Bagikan gambar QR" (PNG via the phone's share sheet, download as fallback), "Masuk ke meja ini".
+- "Buat meja baru": optional name (only on the admin's phone), time limit chips 1/2/3 hari (default 1 hari; max 3 days — owner's choice). The new table card shows QR + code + "Berlaku sampai HH.MM" and buttons: "Kirim lewat WhatsApp" (wa.me link with code, end time and join link), "Bagikan gambar QR" (PNG via the phone's share sheet, download as fallback), "Masuk ke meja ini".
 - "Meja aktif" lists tables made on this phone with WA / QR / Tutup (close now = deletes the table). "Keluar dari admin" forgets the PIN.
 
 ## Game page (Permainan, `#main`) — separate from the rules
