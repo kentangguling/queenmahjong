@@ -142,7 +142,7 @@ main[data-page=main] .gbar,main[data-page=admin] .gbar{display:flex}
 .newt .until{margin:6px 0 0;color:var(--mute);font-size:14px}
 .shr2{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .shr2 .skbtn{width:100%;margin:0}
-a.skbtn{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.hidl{color:inherit;text-decoration:none;cursor:text;-webkit-tap-highlight-color:transparent}a.skbtn{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 .skbtn.wa{background:#25d366;border-color:#25d366;color:#04210f;font-weight:700}
 .tlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .trow{display:flex;align-items:center;gap:8px;background:#0c3d2d;border:1px solid #1e5240;border-radius:12px;padding:8px 8px 8px 14px}
@@ -447,7 +447,7 @@ function renderModal(){const o=document.getElementById('skov');if(!o)return;if(!
  o.hidden=false;o.innerHTML=`<div class="skpn" role="dialog" aria-modal="true" aria-label="${ttl[md]}"><div class="skph"><h3>${ttl[md]}</h3><button type="button" class="skbtn sm" data-a="close">Tutup</button></div><div class="skpb">${modalBody()}</div></div>`;document.body.style.overflow='hidden';const c=o.querySelector('[data-a=close]');if(c)c.focus()}
 function renderGame(){setTimeout(gref);md=null;document.body.style.overflow='';
  if(role&&code&&endOf(ver)&&Date.now()>endOf(ver)){ended();return}
- $('lede').textContent=role?`Meja berlaku sampai ${fmtEnd(endOf(ver))||'-'}. Semua yang bergabung bisa mencatat skor. Tekan Perbarui skor di bawah untuk melihat skor terbaru dari HP lain.`:'Gabung ke meja permainan dengan kode atau QR dari admin Queen Mahjong.';
+ if(role)$('lede').textContent=`Meja berlaku sampai ${fmtEnd(endOf(ver))||'-'}. Semua yang bergabung bisa mencatat skor. Tekan Perbarui skor di bawah untuk melihat skor terbaru dari HP lain.`;else $('lede').innerHTML='Gabung ke meja permainan dengan kode atau QR dari <a href="#admin" class="hidl">admin Queen Mahjong</a>.';
  const ov='<div class="skov" id="skov" hidden></div>';
  const fresh=role&&!st.rounds.length&&st.names.every((x,i)=>x==='Pemain '+(i+1));
  if(role)$('list').innerHTML=`<div id="skshare">${shareHTML()}</div><h2 class="grp">Papan skor</h2><div id="skst">${statusHTML()}</div><div class="skb" id="skb">${boardHTML()}</div>
