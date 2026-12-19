@@ -142,7 +142,7 @@ main[data-page=main] .gbar,main[data-page=admin] .gbar{display:flex}
 .newt .until{margin:6px 0 0;color:var(--mute);font-size:14px}
 .shr2{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .shr2 .skbtn{width:100%;margin:0}
-.hidl{color:inherit;text-decoration:none;cursor:text;-webkit-tap-highlight-color:transparent}a.skbtn{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+a.skbtn{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 .skbtn.wa{background:#25d366;border-color:#25d366;color:#04210f;font-weight:700}
 .tlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .trow{display:flex;align-items:center;gap:8px;background:#0c3d2d;border:1px solid #1e5240;border-radius:12px;padding:8px 8px 8px 14px}
@@ -287,7 +287,7 @@ span.skn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 .czres ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.czres li{background:rgba(12,61,45,.9);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink)}.czres li b{color:var(--faan);margin-left:6px}
 .czwarn{color:#ffb8b0}.czres .skbtn.go{margin-top:12px}
 @media (max-width:520px){.tabs{grid-template-columns:repeat(4,1fr)}.tabs a{font-size:12px}.skt{font-size:32px}.skbtn{padding:10px 12px}}
-.ig{display:inline-flex;align-items:center;gap:8px;color:var(--faan);text-decoration:none;border:1px solid var(--edge);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;background:rgba(12,61,45,.6)}
+.ig{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.ig{display:inline-flex;align-items:center;gap:8px;color:var(--faan);text-decoration:none;border:1px solid var(--edge);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;background:rgba(12,61,45,.6)}
 .igtop{display:flex;justify-content:center;margin:4px 0 14px}
 .igfoot{text-align:center;padding:36px 0 8px;border-top:1px solid var(--line);margin-top:20px;color:var(--mute);font-size:14px}.igfoot p{margin:0 0 12px}
 </style>
@@ -447,7 +447,7 @@ function renderModal(){const o=document.getElementById('skov');if(!o)return;if(!
  o.hidden=false;o.innerHTML=`<div class="skpn" role="dialog" aria-modal="true" aria-label="${ttl[md]}"><div class="skph"><h3>${ttl[md]}</h3><button type="button" class="skbtn sm" data-a="close">Tutup</button></div><div class="skpb">${modalBody()}</div></div>`;document.body.style.overflow='hidden';const c=o.querySelector('[data-a=close]');if(c)c.focus()}
 function renderGame(){setTimeout(gref);md=null;document.body.style.overflow='';
  if(role&&code&&endOf(ver)&&Date.now()>endOf(ver)){ended();return}
- if(role)$('lede').textContent=`Meja berlaku sampai ${fmtEnd(endOf(ver))||'-'}. Semua yang bergabung bisa mencatat skor. Tekan Perbarui skor di bawah untuk melihat skor terbaru dari HP lain.`;else $('lede').innerHTML='Gabung ke meja permainan dengan kode atau QR dari <a href="#admin" class="hidl">admin Queen Mahjong</a>.';
+ if(role)$('lede').textContent=`Meja berlaku sampai ${fmtEnd(endOf(ver))||'-'}. Semua yang bergabung bisa mencatat skor. Tekan Perbarui skor di bawah untuk melihat skor terbaru dari HP lain.`;else $('lede').textContent='Gabung ke meja permainan dengan kode atau QR dari admin Queen Mahjong.';
  const ov='<div class="skov" id="skov" hidden></div>';
  const fresh=role&&!st.rounds.length&&st.names.every((x,i)=>x==='Pemain '+(i+1));
  if(role)$('list').innerHTML=`<div id="skshare">${shareHTML()}</div><h2 class="grp">Papan skor</h2><div id="skst">${statusHTML()}</div><div class="skb" id="skb">${boardHTML()}</div>
@@ -676,6 +676,13 @@ let tx=0,ty=0,tt=0,tr=false;
 addEventListener('touchstart',e=>{tr=e.touches.length===1;if(tr){tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now()}},{passive:true});
 addEventListener('touchend',e=>{if(!tr)return;tr=false;if(cur==='main')return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-tt>700)return;go(dx<0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{if(cur==='main'||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1)});
+
+// Pintu admin rahasia: tekan dan tahan tombol Instagram 2 detik
+(()=>{const ig=document.querySelector('.ig');if(!ig)return;let t=null,hit=false;const stop=()=>{clearTimeout(t);t=null};
+ig.addEventListener('pointerdown',()=>{hit=false;stop();t=setTimeout(()=>{hit=true;t=null;if(navigator.vibrate)navigator.vibrate(30);location.hash='#admin'},2000)});
+['pointerup','pointerleave','pointercancel'].forEach(e=>ig.addEventListener(e,stop));
+ig.addEventListener('click',e=>{if(hit){e.preventDefault();hit=false}});
+ig.addEventListener('contextmenu',e=>e.preventDefault())})();
 </script>
 </body>
 </html>
