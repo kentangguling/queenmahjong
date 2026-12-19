@@ -1,14 +1,23 @@
-// Meja bersama: pencatat mengirim skor, pemain lain melihatnya.
+// Meja bersama: semua HP yang bergabung bisa mencatat skor dan melihatnya.
 // Penyimpanan: Upstash Redis (dihubungkan lewat Vercel > Storage).
-// GET  /api/meja?c=KODE[&v=versi]   -> {v, s} atau 204 jika belum berubah
-// POST /api/meja {s}                -> buat meja baru, balas {c, k, v}
-// POST /api/meja {c, k, s}          -> perbarui meja (k = kunci pencatat)
+// GET  /api/meja?c=KODE[&v=versi]   -> {v, s}, atau 204 jika belum berubah
+// POST /api/meja {s}                -> buat meja baru, balas {c, v}
+// POST /api/meja {c, base, s}       -> simpan jika versi meja masih `base` -> {v};
+//                                      jika HP lain sudah mengubahnya -> 409 {v, s}
 
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const TTL = 60 * 60 * 24 * 3; // meja hilang 3 hari setelah perubahan terakhir
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX = 20000;
+
+// Simpan hanya jika versi belum berubah (dijalankan sekaligus di Redis).
+const CAS = `local cur=redis.call('GET',KEYS[2])
+if not cur then return {-1,''} end
+if cur~=ARGV[1] then return {0,redis.call('GET',KEYS[1]) or ''} end
+redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[4])
+redis.call('SET',KEYS[2],ARGV[3],'EX',ARGV[4])
+return {1,''}`;
 
 async function redis(cmd) {
   const r = await fetch(URL_, {
@@ -20,10 +29,7 @@ async function redis(cmd) {
   return (await r.json()).result;
 }
 
-const rnd = (n, set) => {
-  const b = require('crypto').randomBytes(n);
-  return Array.from(b, x => set[x % set.length]).join('');
-};
+const newCode = () => Array.from(require('crypto').randomBytes(4), x => ABC[x % ABC.length]).join('');
 const codeOk = c => typeof c === 'string' && /^[A-Z0-9]{4,8}$/.test(c);
 
 module.exports = async (req, res) => {
@@ -43,28 +49,26 @@ module.exports = async (req, res) => {
       let b = req.body;
       if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
       if (!b || typeof b.s !== 'object' || b.s === null) return res.status(400).json({ error: 'body' });
-      const s = JSON.stringify(b.s);
-      if (s.length > MAX) return res.status(413).json({ error: 'size' });
-      const v = Date.now();
-      const val = JSON.stringify({ v, s: b.s });
+      if (JSON.stringify(b.s).length > MAX) return res.status(413).json({ error: 'size' });
       if (!b.c) {
+        const v = String(Date.now());
         for (let i = 0; i < 8; i++) {
-          const c = rnd(4, ABC), k = rnd(24, ABC);
-          const ok = await redis(['SET', 'mk:' + c, k, 'NX', 'EX', TTL]);
-          if (ok === 'OK') {
-            await redis(['SET', 'm:' + c, val, 'EX', TTL]);
-            return res.status(200).json({ c, k, v });
+          const c = newCode();
+          if (await redis(['SET', 'mv:' + c, v, 'NX', 'EX', TTL]) === 'OK') {
+            await redis(['SET', 'm:' + c, JSON.stringify({ v, s: b.s }), 'EX', TTL]);
+            return res.status(200).json({ c, v });
           }
         }
         return res.status(500).json({ error: 'busy' });
       }
       const c = String(b.c).toUpperCase();
       if (!codeOk(c)) return res.status(400).json({ error: 'code' });
-      const key = await redis(['GET', 'mk:' + c]);
-      if (!key) return res.status(404).json({ error: 'notfound' });
-      if (key !== b.k) return res.status(403).json({ error: 'key' });
-      await redis(['SET', 'm:' + c, val, 'EX', TTL]);
-      await redis(['EXPIRE', 'mk:' + c, TTL]);
+      const base = String(b.base || '');
+      let v = String(Date.now());
+      if (v === base) v = String(+v + 1);
+      const [ok, cur] = await redis(['EVAL', CAS, 2, 'm:' + c, 'mv:' + c, base, JSON.stringify({ v, s: b.s }), v, TTL]);
+      if (ok === -1) return res.status(404).json({ error: 'notfound' });
+      if (ok === 0) { const d = JSON.parse(cur); return res.status(409).json({ v: d.v, s: d.s }); }
       return res.status(200).json({ c, v });
     }
     res.setHeader('Allow', 'GET, POST');
