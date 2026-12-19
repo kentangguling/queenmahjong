@@ -449,9 +449,9 @@ function czAct(v){const [a,x]=v.split(':');
  else if(a==='fl'){cz.fl=cz.fl.includes(x)?cz.fl.filter(y=>y!==x):[...cz.fl,x]}
  else if(a==='rf')cz.fl=cz.fl.filter(y=>y!==x);
  else if(a==='clr'){cz.h=[];cz.fl=[]}
- else if(a==='sd')cz.sd=x==='1';else if(a==='sw')cz.sw=x;else if(a==='rw')cz.rw=x;
+ else if(a==='sd'){cz.sd=x==='1';if(cz.sd)cz.rob=false}else if(a==='sw')cz.sw=x;else if(a==='rw')cz.rw=x;
  else if(a==='sp')cz.sp=cz.sp===+x?0:+x;
- else if(['cc','rob','last','pw'].includes(a))cz[a]=!cz[a];
+ else if(['cc','rob','last','pw'].includes(a)){cz[a]=!cz[a];if(a==='rob'&&cz.rob)cz.sd=false}
  const pb=document.querySelector('.skpb');if(pb){pb.innerHTML=modalBody();const q=[...pb.querySelectorAll('[data-a=cz]')].find(b=>b.dataset.v===v&&!b.disabled);if(q&&a!=='add'&&a!=='rm')q.focus({preventScroll:true})}}
 const $=id=>document.getElementById(id);
 const keyOf=b=>b?[b.dataset.a,b.dataset.i,b.dataset.v].join('|'):'';
