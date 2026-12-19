@@ -1,9 +1,19 @@
-// Meja bersama: semua HP yang bergabung bisa mencatat skor dan melihatnya.
-// Penyimpanan: Upstash Redis (dihubungkan lewat Vercel > Storage).
-// GET  /api/meja?c=KODE[&v=versi]   -> {v, s}, atau 204 jika belum berubah
-// POST /api/meja {s}                -> buat meja baru, balas {c, v}
-// POST /api/meja {c, base, s}       -> simpan jika versi meja masih `base` -> {v};
-//                                      jika HP lain sudah mengubahnya -> 409 {v, s}
+// Meja bersama Queen Mahjong.
+// - Hanya ADMIN (dengan PIN) yang bisa membuat atau menutup meja. PIN diatur di Vercel:
+//   Settings > Environment Variables > ADMIN_PIN.
+// - Setiap meja punya batas waktu (dipilih admin). Setelah habis, meja hilang otomatis.
+// - Semua HP yang bergabung (lewat kode/QR) bisa mencatat dan melihat skor.
+// Penyimpanan: Upstash Redis (Vercel > Storage).
+//
+// GET  /api/meja?c=KODE[&v=versi]        -> {v, s}, atau 204 jika belum berubah, 404 jika habis
+// POST /api/meja {a:'cek', pin}          -> cek PIN admin
+// POST /api/meja {a:'buat', pin, jam, s} -> buat meja baru -> {c, v}
+// POST /api/meja {a:'tutup', pin, c}     -> tutup meja sekarang
+// POST /api/meja {c, base, s}            -> simpan jika versi masih `base` -> {v}; jika HP lain
+//                                           sudah menyimpan lebih dulu -> 409 {v, s}
+// Versi berbentuk "<habis>-<waktu simpan>" (milidetik), jadi HP tahu kapan meja berakhir.
+
+const crypto = require('crypto');
 
 // Cari alamat & token Redis, juga jika Vercel menambahkan awalan nama (misalnya MEJA_KV_REST_API_URL).
 function findStore(env) {
@@ -16,16 +26,17 @@ function findStore(env) {
   return [null, null];
 }
 const [URL_, TOKEN] = findStore(process.env);
-const TTL = 60 * 60 * 24 * 3; // meja hilang 3 hari setelah perubahan terakhir
+const PIN = process.env.ADMIN_PIN || '';
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX = 20000;
+const MAX_JAM = 72;
 
-// Simpan hanya jika versi belum berubah (dijalankan sekaligus di Redis).
+// Simpan hanya jika versi belum berubah; sisa waktu meja tidak berubah (KEEPTTL).
 const CAS = `local cur=redis.call('GET',KEYS[2])
 if not cur then return {-1,''} end
 if cur~=ARGV[1] then return {0,redis.call('GET',KEYS[1]) or ''} end
-redis.call('SET',KEYS[1],ARGV[2],'EX',ARGV[4])
-redis.call('SET',KEYS[2],ARGV[3],'EX',ARGV[4])
+redis.call('SET',KEYS[1],ARGV[2],'KEEPTTL')
+redis.call('SET',KEYS[2],ARGV[3],'KEEPTTL')
 return {1,''}`;
 
 async function redis(cmd) {
@@ -38,14 +49,20 @@ async function redis(cmd) {
   return (await r.json()).result;
 }
 
-const newCode = () => Array.from(require('crypto').randomBytes(4), x => ABC[x % ABC.length]).join('');
+const newCode = () => Array.from(crypto.randomBytes(4), x => ABC[x % ABC.length]).join('');
 const codeOk = c => typeof c === 'string' && /^[A-Z0-9]{4,8}$/.test(c);
+const pinOk = p => {
+  if (!PIN || typeof p !== 'string') return false;
+  const a = crypto.createHash('sha256').update(p).digest(), b = crypto.createHash('sha256').update(PIN).digest();
+  return crypto.timingSafeEqual(a, b);
+};
+const slow = () => new Promise(r => setTimeout(r, 1200)); // memperlambat tebak-tebakan PIN
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!URL_ || !TOKEN) return res.status(503).json({ error: 'nostore' });
   try {
     if (req.method === 'GET') {
+      if (!URL_ || !TOKEN) return res.status(503).json({ error: 'nostore' });
       const c = String(req.query.c || '').toUpperCase();
       if (!codeOk(c)) return res.status(400).json({ error: 'code' });
       const raw = await redis(['GET', 'm:' + c]);
@@ -54,34 +71,54 @@ module.exports = async (req, res) => {
       if (req.query.v && String(d.v) === String(req.query.v)) return res.status(204).end();
       return res.status(200).json({ v: d.v, s: d.s });
     }
-    if (req.method === 'POST') {
-      let b = req.body;
-      if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
-      if (!b || typeof b.s !== 'object' || b.s === null) return res.status(400).json({ error: 'body' });
-      if (JSON.stringify(b.s).length > MAX) return res.status(413).json({ error: 'size' });
-      if (!b.c) {
-        const v = String(Date.now());
-        for (let i = 0; i < 8; i++) {
-          const c = newCode();
-          if (await redis(['SET', 'mv:' + c, v, 'NX', 'EX', TTL]) === 'OK') {
-            await redis(['SET', 'm:' + c, JSON.stringify({ v, s: b.s }), 'EX', TTL]);
-            return res.status(200).json({ c, v });
-          }
-        }
-        return res.status(500).json({ error: 'busy' });
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'method' }); }
+
+    let b = req.body;
+    if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
+    if (!b || typeof b !== 'object') return res.status(400).json({ error: 'body' });
+
+    if (b.a === 'cek' || b.a === 'buat' || b.a === 'tutup') {
+      if (!PIN) return res.status(503).json({ error: 'nopin' });
+      if (!pinOk(b.pin)) { await slow(); return res.status(401).json({ error: 'pin' }); }
+      if (b.a === 'cek') return res.status(200).json({ ok: true });
+      if (!URL_ || !TOKEN) return res.status(503).json({ error: 'nostore' });
+      if (b.a === 'tutup') {
+        const c = String(b.c || '').toUpperCase();
+        if (!codeOk(c)) return res.status(400).json({ error: 'code' });
+        await redis(['DEL', 'm:' + c, 'mv:' + c]);
+        return res.status(200).json({ ok: true });
       }
-      const c = String(b.c).toUpperCase();
-      if (!codeOk(c)) return res.status(400).json({ error: 'code' });
-      const base = String(b.base || '');
-      let v = String(Date.now());
-      if (v === base) v = String(+v + 1);
-      const [ok, cur] = await redis(['EVAL', CAS, 2, 'm:' + c, 'mv:' + c, base, JSON.stringify({ v, s: b.s }), v, TTL]);
-      if (ok === -1) return res.status(404).json({ error: 'notfound' });
-      if (ok === 0) { const d = JSON.parse(cur); return res.status(409).json({ v: d.v, s: d.s }); }
-      return res.status(200).json({ c, v });
+      // buat
+      const jam = Math.round(Number(b.jam) * 2) / 2;
+      if (!(jam >= 0.5 && jam <= MAX_JAM)) return res.status(400).json({ error: 'jam' });
+      if (typeof b.s !== 'object' || b.s === null || JSON.stringify(b.s).length > MAX) return res.status(400).json({ error: 'body' });
+      const ttl = Math.round(jam * 3600), now = Date.now(), v = (now + ttl * 1000) + '-' + now;
+      for (let i = 0; i < 8; i++) {
+        const c = newCode();
+        if (await redis(['SET', 'mv:' + c, v, 'NX', 'EX', ttl]) === 'OK') {
+          await redis(['SET', 'm:' + c, JSON.stringify({ v, s: b.s }), 'EX', ttl]);
+          return res.status(200).json({ c, v });
+        }
+      }
+      return res.status(500).json({ error: 'busy' });
     }
-    res.setHeader('Allow', 'GET, POST');
-    return res.status(405).json({ error: 'method' });
+
+    // simpan perubahan skor (semua yang punya kode meja)
+    if (!URL_ || !TOKEN) return res.status(503).json({ error: 'nostore' });
+    if (!b.c) return res.status(400).json({ error: 'code' });
+    if (typeof b.s !== 'object' || b.s === null) return res.status(400).json({ error: 'body' });
+    if (JSON.stringify(b.s).length > MAX) return res.status(413).json({ error: 'size' });
+    const c = String(b.c).toUpperCase();
+    if (!codeOk(c)) return res.status(400).json({ error: 'code' });
+    const base = String(b.base || '');
+    const end = base.split('-')[0];
+    let now = Date.now();
+    let v = end + '-' + now;
+    if (v === base) v = end + '-' + (now + 1);
+    const [ok, cur] = await redis(['EVAL', CAS, 2, 'm:' + c, 'mv:' + c, base, JSON.stringify({ v, s: b.s }), v]);
+    if (ok === -1) return res.status(404).json({ error: 'notfound' });
+    if (ok === 0) { const d = JSON.parse(cur); return res.status(409).json({ v: d.v, s: d.s }); }
+    return res.status(200).json({ c, v });
   } catch (e) {
     return res.status(502).json({ error: 'store' });
   }
