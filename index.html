@@ -133,7 +133,19 @@ main[data-page=main] .gbar{display:flex}
 .gbar a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:9px 26px;border-radius:999px;color:#e9e3c9;text-decoration:none;font-weight:700;font-size:15px}
 .shb{display:flex;align-items:center;gap:8px;background:#0c3d2d;border:1px solid #c9a14a;border-radius:999px;padding:6px 6px 6px 16px;margin:4px 0 6px;min-height:48px}
 #skshare+.grp{margin-top:14px}
-.shb .skbtn.shr{background:#e6c46e;border-color:#e6c46e;color:#05201a}.shb .shr .ri{display:inline-block;font-size:17px;line-height:1}.shb .shr.spin .ri{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.gbar{gap:6px;align-items:stretch}
+.gbar a{padding:9px 18px}
+.gref{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 24px;border-radius:999px;border:0;background:#e6c46e;color:#05201a;font:700 17px 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer;box-shadow:0 0 16px rgba(241,200,90,.35);touch-action:manipulation}
+.gref .ri{display:inline-block;font-size:22px;line-height:1}
+.gref.spin .ri{animation:spin .8s linear infinite}.gref:disabled{opacity:.85;cursor:wait}
+.gref.ok{background:#7fdc9f}
+.gref:focus-visible,.gbar a:focus-visible{outline:3px solid #f6ead2;outline-offset:2px}
+.gref[hidden]{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:400px){.shb .shl{display:none}.shb{padding-left:14px;gap:6px}}
+@media (max-width:370px){.bk2{display:none}.gbar a{padding:9px 14px}.gref{padding:10px 18px;font-size:16px}}
+@media (prefers-reduced-motion:reduce){.gref.spin .ri{animation:none}}
 @media (max-width:400px){.shb .shl{display:none}.shb{padding-left:14px;gap:6px}}@media (max-width:350px){.shb .rt{display:none}}
 .shb .shl{font-size:13px;color:var(--mute);font-weight:700}
 .shb .shcode{font:700 21px/1 'Playfair Display',Georgia,serif;letter-spacing:.1em;color:#e6c46e}
@@ -266,7 +278,7 @@ span.skn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 <body>
 <main>
 <nav class="tabs" aria-label="Halaman"><span class="ind" aria-hidden="true"></span><a href="#umum">Common Hands</a><a href="#limit">Limit hands</a><a href="#lain">Faan Lainnya</a><a href="#main" class="tplay" id="tplay">Mulai permainan</a></nav>
-<nav class="gbar" aria-label="Kembali"><a href="#umum" id="backr">← Aturan main</a></nav>
+<nav class="gbar" aria-label="Menu permainan"><a href="#umum" id="backr">← Aturan<span class="bk2">&nbsp;main</span></a><button type="button" class="gref" id="gref" hidden aria-label="Perbarui skor dari HP lain"><span class="ri" aria-hidden="true">⟳</span><span id="greft">Perbarui skor</span></button></nav><p class="sr" id="grefmsg" aria-live="polite"></p>
 <div id="view">
 <div class="igtop"><a class="ig" href="https://instagram.com/queenmahjong.kendari" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@queenmahjong.kendari</a></div><h1 id="ttl">Common Hands</h1>
 <p class="lede" id="lede">Jika sebuah kombinasi memenuhi lebih dari satu deskripsi, faan-nya dijumlahkan.</p>
@@ -413,8 +425,8 @@ const seatSum=()=>[0,1,2,3].map(w=>{const k=dps.slice(0,nn).indexOf(w);return `$
 const modalBody=()=>md==='q'?qrHTML():md==='c'?czHTML():md==='f'?`<div id="skf">${formHTML()}</div>`:md==='h'?`<div id="skh">${histHTML()}</div>`:newHTML();
 function renderModal(){const o=document.getElementById('skov');if(!o)return;if(!md){o.hidden=true;o.innerHTML='';document.body.style.overflow='';return}
  o.hidden=false;o.innerHTML=`<div class="skpn" role="dialog" aria-modal="true" aria-label="${ttl[md]}"><div class="skph"><h3>${ttl[md]}</h3><button type="button" class="skbtn sm" data-a="close">Tutup</button></div><div class="skpb">${modalBody()}</div></div>`;document.body.style.overflow='hidden';const c=o.querySelector('[data-a=close]');if(c)c.focus()}
-function renderGame(){md=null;document.body.style.overflow='';
- $('lede').textContent=role?'Semua yang bergabung di meja ini bisa mencatat skor. Tekan Perbarui untuk melihat skor terbaru dari HP lain.':'Mulai permainan baru, atau gabung ke meja yang sudah ada.';
+function renderGame(){setTimeout(gref);md=null;document.body.style.overflow='';
+ $('lede').textContent=role?'Semua yang bergabung di meja ini bisa mencatat skor. Tekan tombol Perbarui skor di bawah untuk melihat skor terbaru dari HP lain.':'Mulai permainan baru, atau gabung ke meja yang sudah ada.';
  const ov='<div class="skov" id="skov" hidden></div>';
  if(role)$('list').innerHTML=`<div id="skshare">${shareHTML()}</div><h2 class="grp">Papan skor</h2><div id="skst">${statusHTML()}</div><div class="skb" id="skb">${boardHTML()}</div>
 <div class="skacts"><button type="button" class="skbtn go" data-a="open" data-v="f">Catat skor</button><div class="skrow"><button type="button" class="skbtn" data-a="open" data-v="h">Riwayat ronde</button></div><button type="button" class="skbtn dg newb" data-a="open" data-v="n">Permainan baru</button></div>${ov}`;
@@ -427,11 +439,14 @@ function shareHTML(){
   return `<div class="shb"><span class="dot ${sync==='off'||sync==='err'?'x':'w'}"></span><span class="shs">${t}</span></div>`}
  const hm=lastAt?new Date(lastAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'';
  const d=refreshing?['w','Memuat…']:sync==='err'?['x','Gagal']:q.length?['w','Menyimpan…']:['',hm||'Siap'];
- return `<div class="shb"><span class="shl">Meja</span><b class="shcode">${esc(code)}</b><span class="shs"><span class="dot ${d[0]}"></span>${d[1]}</span><button type="button" class="skbtn sm shr${refreshing?' spin':''}" data-a="refresh" aria-label="Perbarui skor"><span class="ri" aria-hidden="true">⟳</span><span class="rt"> Perbarui</span></button><button type="button" class="skbtn sm" data-a="open" data-v="q">QR</button></div>`}
-const setSync=x=>{sync=x;const e=$('skshare');if(e&&cur==='main')e.innerHTML=shareHTML()};
+ return `<div class="shb"><span class="shl">Meja</span><b class="shcode">${esc(code)}</b><span class="shs"><span class="dot ${d[0]}"></span>${d[1]}</span><button type="button" class="skbtn sm" data-a="open" data-v="q">QR</button></div>`}
+const setSync=x=>{sync=x;const e=$('skshare');if(e&&cur==='main')e.innerHTML=shareHTML();gref()};
+let doneT=null,justDone=false;
+function gref(){const b=$('gref');if(!b)return;b.hidden=!(cur==='main'&&role&&code);b.classList.toggle('spin',refreshing);b.classList.toggle('ok',justDone);b.disabled=refreshing;$('greft').textContent=refreshing?'Memuat…':justDone?'Sudah terbaru':'Perbarui skor'}
+const doRefresh=()=>{if(refreshing)return;if(q.length)flush();poll(true)};
 function qrSVG(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount(),m=2;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" role="img" aria-label="QR code untuk bergabung ke meja"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#06241a"/></svg>`}
 const qrHTML=()=>code?`<div class="qrw"><div class="qrbox">${qrSVG(joinUrl(code))}</div><div class="qrt"><p class="sknote">Pemain lain <b>scan QR ini</b> dengan kamera HP, atau masukkan kode:</p><p class="qrcode">${esc(code)}</p><button type="button" class="skbtn go sm" data-a="copy">Salin link</button><p class="sknote jmsg" id="cpmsg" aria-live="polite"></p></div></div>`:`<p class="sknote">Kode meja belum siap. Pastikan HP tersambung ke internet.</p>`;
-const refreshAll=()=>{if(cur!=='main'||!role)return;const sh=$('skshare'),a=$('skst'),b=$('skb'),h=$('skh');if(sh)sh.innerHTML=shareHTML();if(a)a.innerHTML=statusHTML();
+const refreshAll=()=>{gref();if(cur!=='main'||!role)return;const sh=$('skshare'),a=$('skst'),b=$('skb'),h=$('skh');if(sh)sh.innerHTML=shareHTML();if(a)a.innerHTML=statusHTML();
  if(b&&!(Date.now()-lastType<3000&&document.activeElement&&b.contains(document.activeElement)))b.innerHTML=boardHTML();if(h)h.innerHTML=histHTML();if(md==='f')refForm()};
 let busy=false,flushT=null,pollT=null,lastType=0,refreshing=false,lastAt=0;
 const flushSoon=()=>{clearTimeout(flushT);flushT=setTimeout(flush,150)};
@@ -453,14 +468,14 @@ async function createTable(){if(busy||!role||code)return;busy=true;let retry=0;c
  }catch(e){sync='err';retry=5000}
  busy=false;st=view();persist();refreshAll();if(retry){clearTimeout(flushT);flushT=setTimeout(flush,retry)}}
 async function getMeja(c,v){const r=await fetch('/api/meja?c='+encodeURIComponent(c)+(v?'&v='+encodeURIComponent(v):''),{cache:'no-store'});return{st:r.status,d:r.status===200?await r.json():null}}
-async function poll(){clearTimeout(pollT);if(!role||!code||cur!=='main'||document.hidden||refreshing)return;const v0=ver;refreshing=true;setSync(sync);
+async function poll(manual){clearTimeout(pollT);if(!role||!code||cur!=='main'||document.hidden||refreshing)return;const v0=ver;refreshing=true;setSync(sync);
  try{const {st:c,d}=await getMeja(code,ver);
   if(c===200){const x=parseSt(d.s);if(x&&!busy&&ver===v0){srv=x;ver=String(d.v);st=view();persist();refreshAll()}lastAt=Date.now();if(!q.length)sync='ok'}
   else if(c===204){lastAt=Date.now();if(!q.length)sync='ok'}
   else if(c===404){if(!busy){code='';srv=view();q=[];persist();flush()}}
   else if(c===503)setSync('off');else setSync('err');
  }catch(e){setSync('err')}
- refreshing=false;setSync(sync)}
+ refreshing=false;if(manual&&sync!=='err'){justDone=true;$('grefmsg').textContent='Skor sudah diperbarui.';clearTimeout(doneT);doneT=setTimeout(()=>{justDone=false;gref()},1800)}else if(manual)$('grefmsg').textContent='Gagal memperbarui. Periksa internet.';setSync(sync)}
 async function join(raw){const c=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),msg=t=>{const m=$('jmsg');if(m)m.textContent=t};
  if(role&&c===code){poll();return}
  if(c.length<4){msg('Kode meja terdiri dari 4 huruf/angka.');return}
@@ -562,12 +577,12 @@ function czAct(v){const [a,x]=v.split(':');
  else if(['cc','rob','last','pw'].includes(a)){cz[a]=!cz[a];if(a==='rob'&&cz.rob)cz.sd=false}
  const pb=document.querySelector('.skpb');if(pb){pb.innerHTML=modalBody();const q=[...pb.querySelectorAll('[data-a=cz]')].find(b=>b.dataset.v===v&&!b.disabled);if(q&&a!=='add'&&a!=='rm')q.focus({preventScroll:true})}}
 const $=id=>document.getElementById(id);
+$('gref').addEventListener('click',doRefresh);
 const keyOf=b=>b?[b.dataset.a,b.dataset.i,b.dataset.v].join('|'):'';
 const refForm=()=>{if(!$('skf'))return;const k=keyOf(document.activeElement.closest&&document.activeElement.closest('[data-a]'));$('skf').innerHTML=formHTML();if(k){const n=[...$('skf').querySelectorAll('[data-a]')].find(b=>keyOf(b)===k);if(n&&!n.disabled)n.focus()}};
 const refAll=()=>{if($('skst'))$('skst').innerHTML=statusHTML();if($('skb'))$('skb').innerHTML=boardHTML();if($('skshare'))$('skshare').innerHTML=shareHTML();renderModal()};
 $('list').addEventListener('click',e=>{if(cur!=='main')return;if(e.target.id==='skov'){md=null;renderModal();return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i,v=b.dataset.v;
  if(a==='cz'){czAct(v);return}
- if(a==='refresh'){if(q.length)flush();poll();return}
  if(a==='cont'){startTable(loadLocal());return}
  if(a==='join'){join(($('jcode')||{}).value);return}
  if(a==='copy'){const t=joinUrl(code),m=$('cpmsg');const ok=()=>{if(m)m.textContent='Link sudah disalin.'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{if(m)m.textContent=t});else if(m)m.textContent=t;return}if(a==='open'){md=v;if(v==='n'){nn=st.names.length;drp='win';dnm=[0,1,2,3].map(k=>k<nn?st.names[k]:'Pemain '+(k+1));dps=st.pos.concat([0,1,2,3].filter(q=>!st.pos.includes(q)))}renderModal()}else if(a==='close'){md=md==='c'&&cz.from==='f'?'f':null;renderModal();const o=document.querySelector('[data-a=open][data-v="'+v+'"]')}else if(a==='m'){fm.m=v;refForm()}else if(a==='w'){fm.w=i;if(fm.d===i)fm.d=-1;refForm()}else if(a==='sd'){fm.sd=v==='1';refForm()}else if(a==='d'){fm.d=i;refForm()}else if(a==='f'){fm.f=+v;refForm()}
@@ -585,7 +600,7 @@ const show=()=>{let hh=location.hash.slice(1);
  if(hh==='skor')hh='main';
  const k=['limit','lain','main'].includes(hh)?hh:'umum',p=pages[k];
  if(k!=='main')lastRule=k;$('backr').setAttribute('href','#'+lastRule);
- $('tplay').textContent=role?'Lanjut permainan':'Mulai permainan';
+ $('tplay').textContent=role?'Lanjut permainan':'Mulai permainan';setTimeout(gref);
  document.getElementById('ttl').textContent=p.t;document.getElementById('lede').textContent=p.l;
  document.title='Mahjong: '+p.t;document.querySelector('main').dataset.page=k;
  const d=cur===null||cur===k?0:k==='main'?1:cur==='main'?-1:order.indexOf(k)-order.indexOf(cur);cur=k;
