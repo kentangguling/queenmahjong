@@ -159,7 +159,7 @@ a.skbtn{display:flex;align-items:center;justify-content:center;text-decoration:n
 .gref:focus-visible,.gbar a:focus-visible{outline:3px solid #f6ead2;outline-offset:2px}
 .gref[hidden]{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:400px){.shb .shl{display:none}.shb{padding-left:14px;gap:6px}}
 @media (max-width:370px){.bk2{display:none}.gbar a{padding:9px 14px}.gref{padding:10px 18px;font-size:16px}}
 @media (prefers-reduced-motion:reduce){.gref.spin .ri{animation:none}}
@@ -295,7 +295,7 @@ span.skn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 <body>
 <main>
 <nav class="tabs" aria-label="Halaman"><span class="ind" aria-hidden="true"></span><a href="#umum">Common Hands</a><a href="#limit">Limit hands</a><a href="#lain">Faan Lainnya</a><a href="#main" class="tplay" id="tplay">Mulai permainan</a></nav>
-<nav class="gbar" aria-label="Menu permainan"><a href="#umum" id="backr">← Aturan<span class="bk2">&nbsp;main</span></a><button type="button" class="gref" id="gref" hidden aria-label="Perbarui skor dari HP lain"><span class="ri" aria-hidden="true">⟳</span><span id="greft">Perbarui skor</span></button></nav><p class="sr" id="grefmsg" aria-live="polite"></p>
+<nav class="gbar" aria-label="Menu permainan"><a href="#umum" id="backr">← Aturan<span class="bk2">&nbsp;main</span></a><button type="button" class="gref" id="gref" hidden aria-label="Perbarui skor dari HP lain"><span class="ri" aria-hidden="true">⟳</span><span id="greft">Perbarui skor</span></button></nav><p class="vh" id="grefmsg" aria-live="polite"></p>
 <div id="view">
 <div class="igtop"><a class="ig" href="https://instagram.com/queenmahjong.kendari" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@queenmahjong.kendari</a></div><h1 id="ttl">Common Hands</h1>
 <p class="lede" id="lede">Jika sebuah kombinasi memenuhi lebih dari satu deskripsi, faan-nya dijumlahkan.</p>
