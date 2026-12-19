@@ -10,9 +10,9 @@ Instagram: @queenmahjong.kendari (Kendari, Indonesia).
 - Their phone is their main device; everything must work well on a phone (check 320–430px widths, no horizontal scrolling, nothing hidden behind the bottom menu).
 
 ## Code layout
-- The whole site is ONE self-contained file: `index.html` (inline CSS + JS, no build step, no framework). Keep it that way.
+- The whole site is ONE self-contained file: `index.html` (inline CSS + JS, no build step, no framework). Keep it that way. The only other code is `api/meja.js`, a tiny Vercel serverless function for the shared table (see below). The QR generator (qrcode-generator 1.4.4, MIT) is pasted minified into its own `<script>` in `index.html`.
 - Fonts from Google Fonts: Playfair Display (titles, faan numbers), Bricolage Grotesque (body), Noto Serif TC (Chinese tile characters).
-- Hash routing: `#umum` (Common Hands, default), `#limit` (Limit hands), `#lain` (Faan Lainnya), `#skor` (Skor). Fixed bottom menu with 4 tabs in that order; swipe left/right and arrow keys switch pages (disabled on Skor).
+- Hash routing: rules pages `#umum` (Common Hands, default front page), `#limit` (Limit hands), `#lain` (Faan Lainnya); game page `#main` (old `#skor` links go there; `#meja=CODE` joins a table). Fixed bottom menu: the 3 rules tabs + a separate-looking ▶ "Mulai permainan" button ("Lanjut permainan" when this phone has a role). On the game page the menu is replaced by one "← Aturan main" button. Swipe/arrow keys switch rules pages only.
 - Instagram button (@queenmahjong.kendari, links to instagram.com/queenmahjong.kendari) sits at the top of every page above the title.
 - Tiles are drawn by JS from short codes: `1m`–`9m` characters (萬), `1p`–`9p` circles (dots, SVG), `1s`–`9s` bamboo (SVG, 1s is a bird), winds `E S W N`, dragons `R` 中 `G` 發 `B` white (blue frame), flowers `J K L M` (1–4), seasons `T U V X` (1–4) with hand-drawn SVG pictures. Hand strings use spaces between sets, e.g. `'1p2p3p EEE RR'`.
 
@@ -27,7 +27,13 @@ Instagram: @queenmahjong.kendari (Kendari, Indonesia).
 - **Faan Lainnya**: Indonesian titles (Angin Kursi, Angin Ronde, Naga, Tanpa Bunga/Musim, Bunga/Musim Angin Sendiri, Semua Bunga 2, Semua Musim 2, Ambil Sendiri, Tangan Tertutup, Merampas Kong, Menang dari Ubin Terakhir, Tangan Langit 13, Tangan Bumi 13). Faan number sits in its own column with a gold divider.
 - Terminology the owner chose: "Angin Ronde" = prevailing wind, "Angin Kursi" = seat wind, "kehormatan" = honor tiles, keep "pair" (don't translate), "All in Pong" / "All Concealed Pong" (not "Triplets"), hand titles stay in English on Common/Limit pages.
 
-## Skor page (score keeper)
+## Game page (Permainan, `#main`) — separate from the rules
+- Lobby: "Saya pencatat skor" (Lanjutkan permainan terakhir / Permainan baru) or "Saya pemain" (enter table code, or scan the QR). Role saved in localStorage `mj_peran_v1`.
+- Only the scorekeeper (pencatat) records. Their phone gets a 4-character table code (`mj_meja_v1` holds code + secret key); "Tampilkan QR code" shows a QR of `<site>/#meja=CODE` and "Salin link". Every change is sent to `/api/meja`.
+- Players (pemain) see the board, Angin Ronde, ronde, dealer and history read-only (no name editing, no delete), updated every ~2.5 s; they can still use the faan calculator. "Keluar dari meja" returns to the lobby.
+- `/api/meja` stores tables in Upstash Redis (env `KV_REST_API_URL`/`KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`, added via Vercel → Storage). Tables expire 3 days after the last change. Without the storage the API answers 503 and the page says "Berbagi skor belum aktif" while scoring still works on the scorekeeper's phone.
+
+## Skor (score keeper, inside the game page)
 - Saves to the browser's localStorage key `mj_skor_v1` (per device/browser).
 - Leaderboard: #1 is a big gold "Juara 1" card, others listed by rank; names editable in place. Shows each player's Angin Kursi and who is dealer.
 - Status card: Angin Ronde (東南西北 tile), "Ronde ke-N", dealer, empty seat (for 3 players).
