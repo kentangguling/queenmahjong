@@ -621,8 +621,8 @@ $('list').addEventListener('input',e=>{if(cur!=='main')return;const t=e.target;i
 const order=['umum','limit','lain'];let cur=null,indOn=false,lastRule='umum',pendJoin=null;
 const moveInd=()=>{const a=document.querySelector('.tabs a[aria-current=page]:not(.tplay)'),i=document.querySelector('.tabs .ind');if(!a||!i)return;i.style.width=a.offsetWidth+'px';i.style.height=a.offsetHeight+'px';i.style.transform='translate('+a.offsetLeft+'px,'+a.offsetTop+'px)';if(!indOn){indOn=true;requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.add('on')))}};
 const AK='mj_admin_v1';let adm={pin:'',list:[]},admJam=1,admNew=null,admBusy=false,aqc=null;
-try{const p=JSON.parse(localStorage.getItem(AK)||'null');if(p){adm.pin=String(p.pin||'');adm.list=Array.isArray(p.list)?p.list.filter(x=>x&&/^[A-Z0-9]{4,8}$/.test(x.c)):[]}}catch(e){}
-const admSave=()=>{try{localStorage.setItem(AK,JSON.stringify(adm))}catch(e){}};
+try{const p=JSON.parse(localStorage.getItem(AK)||'null');if(p){adm.list=Array.isArray(p.list)?p.list.filter(x=>x&&/^[A-Z0-9]{4,8}$/.test(x.c)):[]}}catch(e){}
+const admSave=()=>{try{localStorage.setItem(AK,JSON.stringify({list:adm.list}))}catch(e){}};
 const HARI=[1,2,3];
 const admRow=t=>`<div class="trow"><span class="tc">${esc(t.c)}</span><span class="ti"><b>${esc(t.n||'Meja')}</b>sampai ${fmtEnd(t.t)}</span><a class="skbtn sm wa" href="${waUrl(t.c,t.t)}" target="_blank" rel="noopener" aria-label="Kirim kode ${esc(t.c)} lewat WhatsApp">WA</a><button type="button" class="skbtn sm" data-a="aqr" data-v="${esc(t.c)}">QR</button><button type="button" class="skbtn sm" data-a="atutup" data-v="${esc(t.c)}">Tutup</button></div>`;
 function renderAdmin(msg){md=null;document.body.style.overflow='';adm.list=adm.list.filter(t=>t.t>Date.now());admSave();
@@ -659,7 +659,7 @@ const show=()=>{let hh=location.hash.slice(1);
  if(/^meja=/i.test(hh)){pendJoin=hh.slice(5);history.replaceState(null,'','#main');hh='main'}
  if(hh==='skor')hh='main';
  const k=['limit','lain','main','admin'].includes(hh)?hh:'umum',p=pages[k];
- if(k!=='main'&&k!=='admin')lastRule=k;$('backr').setAttribute('href','#'+lastRule);
+ if(k!=='admin'&&cur==='admin'){adm.pin='';admNew=null}if(k!=='main'&&k!=='admin')lastRule=k;$('backr').setAttribute('href','#'+lastRule);
  $('tplay').textContent=role?'Lanjut permainan':'Mulai permainan';setTimeout(gref);
  document.getElementById('ttl').textContent=p.t;document.getElementById('lede').textContent=p.l;
  document.title='Mahjong: '+p.t;document.querySelector('main').dataset.page=k;
