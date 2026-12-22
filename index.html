@@ -386,7 +386,7 @@ span.skn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 .t.bk{background:#2f7d5b}
 /* Admin: tombol ke halaman aturan, lalu daftar aturan dengan sakelar aktif/nonaktif */
 .arul,.rsw{display:flex;align-items:center;gap:14px;color:var(--ink);background:var(--card)}
-.arul{border-radius:18px;padding:16px 18px;text-decoration:none}.arul>i{font-style:normal;font-weight:700;font-size:20px;color:var(--faan)}
+.arul{margin-top:28px;border-radius:18px;padding:16px 18px;text-decoration:none}.arul>i{font-style:normal;font-weight:700;font-size:20px;color:var(--faan)}
 .rlist{border-radius:18px;overflow:hidden}
 .rsw{appearance:none;width:100%;min-height:62px;padding:10px 16px 10px 18px;border:0;border-top:1px solid var(--line);font-family:inherit;text-align:left;cursor:pointer;touch-action:manipulation}.rsw:first-child{border-top:0}
 .rn{flex:1;min-width:0;font-size:14px;font-weight:500;line-height:1.35;color:var(--mute)}.rn b{display:block;font-size:16px;color:var(--ink)}
@@ -809,13 +809,14 @@ function renderAdmin(msg){if(cur!=='admin'||asub)return;/* sudah pindah halaman 
  $('lede').textContent='Buat meja untuk pelanggan, lalu kirim kode atau QR-nya lewat WhatsApp.';
  const nw=admNew&&admNew.t>Date.now()?`<div class="newt"><h3>Meja baru siap</h3><div class="qrw"><div class="qrbox">${qrSVG(joinUrl(admNew.c))}</div><div class="qrt"><p class="qrcode">${esc(admNew.c)}</p><p class="sknote">${esc(admNew.n||'Meja')}<br>Berlaku sampai <b>${fmtEnd(admNew.t)}</b></p></div></div>
 <div class="shr2"><a class="skbtn wa" href="${waUrl(admNew.c,admNew.t)}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><button type="button" class="skbtn" data-a="ashare" data-v="${esc(admNew.c)}">Bagikan gambar QR</button><button type="button" class="skbtn" data-a="ajoin" data-v="${esc(admNew.c)}">Masuk ke meja ini</button></div></div>`:'';
- $('list').innerHTML=`<div class="adm"><a class="arul" href="#admin-aturan"><span class="rn"><b>Aturan yang dipakai</b><span id="arst">${offTxt()}</span></span><i aria-hidden="true">→</i></a><h2 class="grp">Buat meja baru</h2><div class="lbc">
+ $('list').innerHTML=`<div class="adm"><h2 class="grp">Buat meja baru</h2><div class="lbc">
 <label class="skl" for="anama">Nama meja (opsional, hanya terlihat di HP admin)</label><input id="anama" class="lbl" maxlength="24" placeholder="Contoh: Meja 2 / Pak Budi" autocomplete="off">
 <div class="skl">Batas waktu</div><div class="skrow">${HARI.map(j=>`<button type="button" class="skbtn${admJam===j?' on':''}" data-a="ajam" data-v="${j}" aria-pressed="${admJam===j}">${j} hari</button>`).join('')}</div>
 <p class="sknote">Meja tertutup otomatis <b>${admJam} hari</b> (${admJam*24} jam) setelah dibuat. Paling lama 3 hari. Skor di meja itu ikut terhapus.</p>
 <button type="button" class="skbtn go" data-a="abuat"${admBusy?' disabled':''}>${admBusy?'Membuat…':'Buat meja'}</button><p class="sknote jmsg" id="amsg" aria-live="polite">${esc(msg||'')}</p></div>${nw}
 <h2 class="grp">Meja aktif</h2>${adm.list.length?`<div class="tlist">${adm.list.slice().sort((a,b)=>a.t-b.t).map(admRow).join('')}</div>`:'<p class="sknote">Belum ada meja aktif yang dibuat dari HP ini.</p>'}
-<button type="button" class="czlink leave" data-a="alogout">Keluar dari admin</button></div>${ov}`}
+<button type="button" class="czlink leave" data-a="alogout">Keluar dari admin</button>
+<a class="arul" href="#admin-aturan"><span class="rn"><b>Aturan yang dipakai</b><span id="arst">${offTxt()}</span></span><i aria-hidden="true">→</i></a></div>${ov}`}
 const admApi=b=>fetch('/api/meja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function admAct(a,v){const m=t=>{const e=$('amsg');if(e)e.textContent=t};
  if(a==='alogin'){const pin=($('apin')||{}).value||'';if(!pin)return m('Masukkan password.');m('Memeriksa…');
