@@ -815,8 +815,8 @@ function renderAdmin(msg){if(cur!=='admin'||asub)return;/* sudah pindah halaman 
 <p class="sknote">Meja tertutup otomatis <b>${admJam} hari</b> (${admJam*24} jam) setelah dibuat. Paling lama 3 hari. Skor di meja itu ikut terhapus.</p>
 <button type="button" class="skbtn go" data-a="abuat"${admBusy?' disabled':''}>${admBusy?'Membuat…':'Buat meja'}</button><p class="sknote jmsg" id="amsg" aria-live="polite">${esc(msg||'')}</p></div>${nw}
 <h2 class="grp">Meja aktif</h2>${adm.list.length?`<div class="tlist">${adm.list.slice().sort((a,b)=>a.t-b.t).map(admRow).join('')}</div>`:'<p class="sknote">Belum ada meja aktif yang dibuat dari HP ini.</p>'}
-<button type="button" class="czlink leave" data-a="alogout">Keluar dari admin</button>
-<a class="arul" href="#admin-aturan"><span class="rn"><b>Aturan yang dipakai</b><span id="arst">${offTxt()}</span></span><i aria-hidden="true">→</i></a></div>${ov}`}
+<a class="arul" href="#admin-aturan"><span class="rn"><b>Aturan yang dipakai</b><span id="arst">${offTxt()}</span></span><i aria-hidden="true">→</i></a>
+<button type="button" class="czlink leave" data-a="alogout">Keluar dari admin</button></div>${ov}`}
 const admApi=b=>fetch('/api/meja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function admAct(a,v){const m=t=>{const e=$('amsg');if(e)e.textContent=t};
  if(a==='alogin'){const pin=($('apin')||{}).value||'';if(!pin)return m('Masukkan password.');m('Memeriksa…');
