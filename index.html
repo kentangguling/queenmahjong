@@ -330,6 +330,48 @@ span.skn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 .skpb .czrow{gap:7px 4px}
 .skpb .czrow .t{--w:min(32px,calc((100vw - 99px)/9))}
 @media (max-width:360px){.skpb .skl+.skseats{padding:0 8px 12px}.skpb .skl+.skseats .skseat{padding:8px}}
+/* Gaya modern minimalis: datar, tanpa garis hias, satu jenis huruf; emas hanya untuk faan, pilihan aktif, dan tombol utama */
+:root[data-skin=emas]{--bg:#0a1b15;--ink:#f3f1e8;--mute:#9fb3a9;--line:#1f3a30;--felt:#1a3329;--card:#132a21;--cardb:transparent;--cards:none}
+[data-skin=emas] body{background:#0a1b15}
+[data-skin=emas] :is(h1,h2,h3,.hand h2,.faan b,.grp,.skt,.skno,.sks2 b,.shcode,.qrcode,.tc,.czbig b,.skph h3,.lbc h3,.newt h3){font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em}
+[data-skin=emas] h1{color:var(--ink);text-align:left;font-size:32px;margin-bottom:6px}
+[data-skin=emas] .lede{text-align:left;margin:0 0 24px;font-size:15px}
+.igtop{justify-content:flex-start;margin:0 0 22px}
+[data-skin=emas] .ig{border:0;background:none;box-shadow:none;padding:12px 12px 12px 0;color:var(--mute);font-size:14px;font-weight:500}
+[data-skin=emas] .grp{text-align:left;background:none;border:0;padding:0;margin:36px 0 14px;font-size:17px;color:var(--ink)}
+[data-skin=emas] .grp::before,[data-skin=emas] .grp::after{content:none}
+[data-skin=emas] #skshare+.grp{margin-top:26px}
+.hand,.hand.inl{margin-bottom:12px}
+[data-skin=emas] .hand h2{font-size:18px}
+[data-skin=emas] .hand .faan{background:none;border:0;justify-content:flex-start;padding:16px 18px 0 0;align-items:flex-end}
+[data-skin=emas] .hand .faan b{font-size:30px;line-height:1}
+[data-skin=emas] .hand .faan span{font-size:13px}
+[data-skin=emas] .hand .tiles{background:none;border:0;padding:0 16px 20px}
+[data-skin=emas] .hand .note{background:none;text-align:left}
+[data-skin=emas] [data-page=lain] .hand.inl .tiles{background:none;margin-right:0;padding:0 0 3px}
+[data-skin=emas] .t{box-shadow:0 2px 0 #b9ad8a}
+.meld.hl{filter:none}[data-skin=emas] .meld.hl .t{box-shadow:0 3px 0 var(--faan)}
+.meld.dim{opacity:.3;filter:none}
+.tabs,.gbar{background:#040c09;border-color:#2c4c40;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.tabs .ind{box-shadow:none}.tabs a{color:var(--mute)}
+[data-skin=emas] .tabs a.tplay{background:#24473a;border-color:transparent;box-shadow:none;color:var(--ink)}
+.gref{box-shadow:none}
+.skbtn{border-color:transparent;background:#24473a}
+.skbtn.dg{background:none;border-color:transparent}
+.jin,.adm .pin,.adm .lbl{background:#0a1b15;border-color:#46685a;border-radius:14px}
+.newt{box-shadow:none}
+.skn,.skdn{border-bottom:1px solid #35574a}
+.skc.top{background:var(--faan);border:0;box-shadow:none;padding:18px}
+.skc.top .skrk{text-transform:none;letter-spacing:0;color:#3d2c05}.skc.top .skm{color:#3d2c05}
+.skc.top .skn{border-bottom-color:rgba(61,44,5,.3)}
+.skno{border:0;background:#24473a;color:var(--ink);font-size:16px}
+.skc.row .skt.pos,.skc.row .skt.zr{color:var(--ink)}
+.sks2 b{color:var(--ink)}.skwd{box-shadow:0 3px 0 #b9ad8a}
+.skpn,.skph{background:#0a1b15}.skpn{border:0}.skph h3{color:var(--ink)}
+.skpb .skl,.skpb .skl+:is(.skrow,.czrow,.czhand,.czfrom,.skseats),.skpb .skl+.skrow+.skrow{background:#132a21}
+.skpb .skl+.skseats .skseat{background:none;padding-left:0;padding-right:0}
+.czres{background:#1a3329}
+.hint{border:0;background:#24473a}
 </style>
 </head>
 <body>
@@ -421,7 +463,7 @@ const other=[
 ['Tangan Langit','<b>Dealer</b> menang dengan <b>tangan awal</b>.',13,''],
 ['Tangan Bumi','Pemain <b>non-dealer</b> menang dari <b>buangan pertama dealer</b>.',13,'']
 ];
-const pages={main:{t:'Permainan',l:'',h:null},admin:{t:'Admin',l:'',h:null},lain:{t:'Faan Lainnya',l:'Faan tambahan dari ubin kehormatan, bunga dan musim, serta cara menang.',h:other},umum:{t:'Common Hands',l:'Jika sebuah kombinasi memenuhi lebih dari satu deskripsi, faan-nya dijumlahkan. Ubin yang bersinar emas adalah bagian yang menentukan kombinasi.',h:hands},limit:{t:'Limit hands',l:'Limit hands tidak mendapat faan tambahan dari angin, naga, atau bunga. Meskipun memenuhi kriteria kombinasi lain (misalnya All Honor Tiles pasti juga All in Pong), faan dari kriteria lain tidak dihitung.',h:limit}};
+const pages={main:{t:'Permainan',l:'',h:null},admin:{t:'Admin',l:'',h:null},lain:{t:'Faan Lainnya',l:'Faan tambahan dari ubin kehormatan, bunga dan musim, serta cara menang.',h:other},umum:{t:'Common Hands',l:'Jika sebuah kombinasi memenuhi lebih dari satu deskripsi, faan-nya dijumlahkan. Ubin yang terang adalah bagian yang menentukan kombinasi.',h:hands},limit:{t:'Limit hands',l:'Limit hands tidak mendapat faan tambahan dari angin, naga, atau bunga. Meskipun memenuhi kriteria kombinasi lain (misalnya All Honor Tiles pasti juga All in Pong), faan dari kriteria lain tidak dihitung.',h:limit}};
 
 const SK='mj_skor_v1',esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gid=()=>Math.random().toString(36).slice(2,10);
