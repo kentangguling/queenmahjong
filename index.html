@@ -141,7 +141,7 @@ main[data-page=main] .gbar,main[data-page=admin] .gbar{display:flex}
 .newt h3{margin:0 0 8px;font:700 20px 'Playfair Display',Georgia,serif;color:#e6c46e}
 .newt .until{margin:6px 0 0;color:var(--mute);font-size:14px}
 .shr2{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.shr2 .skbtn{width:100%;margin:0}
+.shr2 .skbtn{width:100%;margin:0}.shr2 .skbtn.go{margin-top:8px}
 a.skbtn{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 .skbtn.wa{background:#25d366;border-color:#25d366;color:#04210f;font-weight:700}
 .tlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
@@ -498,7 +498,7 @@ let st=role?view():loadLocal();
 const persist=()=>{try{role?localStorage.setItem(RK,JSON.stringify({r:role,c:code,v:ver,s:srv,q})):localStorage.removeItem(RK);localStorage.setItem(SK,JSON.stringify(role?st:st))}catch(e){}};
 const sv=persist;
 function act(o){o.g=st.g;if(!code){srv=applyOp(clone(srv),o)}else{if(o.t==='name'){/* jangan ganti perubahan yang sedang dikirim, nanti huruf terakhir ikut terhapus */const l=q[q.length-1];if(q.length>sent&&l&&l.t==='name'&&l.i===o.i)q.pop()}q.push(o)}st=view();persist();flushSoon()}
-let fm={m:'w',w:-1,sd:true,d:-1,f:0},rs=false;
+const fm0=()=>({m:'w',w:-1,sd:true,d:-1,f:0});let fm=fm0(),rs=false;
 const nm=i=>st.names[i].trim()||'Pemain '+(i+1),sgn=n=>n>0?'pos':n<0?'neg':'zr',fmt=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 const calc=(w,sd,d,f)=>{const dl=st.names.map(()=>0);dl[w]=f;if(!sd&&d>=0)dl[d]=-1;return dl};
 const totals=()=>st.names.map((_,i)=>st.start+st.rounds.reduce((s,r)=>s+r.dl[i],0));
@@ -531,11 +531,11 @@ const histHTML=()=>{const R=st.rounds;let h='';
   h+=`<div class="skr"><div class="skrh"><p><b>Ronde ${g.hand}</b> · ${WN[g.wind]}${g.rep?' (ulang)':''} · ${r.t==='d'?'Seri':`${esc(nm(r.w))} menang · ${r.f} faan · ${r.d<0?'ambil sendiri':'buangan '+esc(nm(r.d))}`}</p><button type="button" class="skbtn sm" data-a="del" data-i="${k}">Hapus</button></div><div class="skd">${r.dl.map((x,i)=>`<span>${esc(nm(i))} <b class="${sgn(x)}">${x?fmt(x):'0'}</b></span>`).join('')}</div></div>`}
  h+=`<div class="skact">${R.length?`<button type="button" class="skbtn sm" data-a="undo">Batalkan ronde terakhir</button>`:''}</div><p class="sknote">${code?'Riwayat ini sama di semua HP yang bergabung di meja.':'Skor tersimpan di HP ini.'}</p>`;
  return h};
-const ttl={aq:'QR meja',q:'Bagikan ke pemain',c:'Hitung faan',f:'Catat skor',h:'Riwayat ronde',n:'Permainan baru'};
+const ttl={aq:'QR meja',q:'Bagikan ke pemain',c:'Hitung faan',f:'Catat skor',h:'Riwayat ronde',n:'Permainan baru',k:'Keluar dari meja'};
 let md=null,nn=4,dn=0,dnm=[],drp='win',dps=[0,1,2,3];
 const newHTML=()=>`<div class="skl">Jumlah pemain</div><div class="skrow">${[2,3,4].map(k=>seg('np',k,k+' pemain',nn===k)).join('')}</div><div class="skl">Dealer bertahan</div><div class="skrow">${seg('rp','win','Jika dealer menang',drp==='win')}${seg('rp','none','Tidak pernah',drp==='none')}${seg('rp','windraw','Jika dealer menang atau seri',drp==='windraw')}</div><p class="sknote" style="margin-top:8px">${drp==='none'?`Dealer selalu pindah setiap ronde, jadi angin ronde berganti tiap ${nn} ronde.`:`Angin ronde berganti setelah semua pemain pernah menjadi dealer; ronde saat dealer bertahan tidak dihitung.`}</p><div class="skl">Angin kursi tiap pemain</div><div class="skseats">${Array.from({length:nn},(_,k)=>`<div class="skseat"><input class="skdn" data-k="${k}" maxlength="14" value="${esc(dnm[k])}" placeholder="Pemain ${k+1}" aria-label="Nama pemain ${k+1}"><div class="skwp" role="group" aria-label="Angin kursi pemain ${k+1}">${[0,1,2,3].map(w=>`<button type="button" class="skwb${dps[k]===w?' on':''}" data-a="wp" data-i="${k}" data-v="${w}" aria-pressed="${dps[k]===w}" aria-label="Angin ${WN[w]}">${WC[w]}</button>`).join('')}</div></div>`).join('')}</div><button type="button" class="skbtn sm" data-a="shuf" style="margin-top:10px">Acak angin kursi</button><p class="sknote" id="skss">${seatSum()}</p>${dps.slice(0,nn).includes(0)?'':'<p class="sknote" style="color:#ffb8b0">Angin Timur harus diisi karena menjadi dealer pertama.</p>'}<p class="sknote">Pemain di Angin Timur menjadi dealer pertama. Giliran dealer berputar Timur → Selatan → Barat → Utara dan melewati kursi kosong. Angin ronde berputar Timur → Selatan → Barat → Utara lalu kembali ke Timur, dan ronde bisa terus berlanjut. Semua ronde akan <b>dihapus</b>${role&&code?' untuk <b>semua HP di meja ini</b> (kode meja tetap sama)':''}.</p><button type="button" class="skbtn go dg2" data-a="newgo"${dps.slice(0,nn).includes(0)?'':' disabled'}>Mulai permainan baru</button>`;
 const seatSum=()=>[0,1,2,3].map(w=>{const k=dps.slice(0,nn).indexOf(w);return `${WC[w]} <b>${WN[w]}</b>: ${k<0?'<i>kosong</i>':esc(String(dnm[k]||'').trim()||'Pemain '+(k+1))}`}).join('<br>');
-const modalBody=()=>md==='aq'&&aqc?`<div class="qrw"><div class="qrbox">${qrSVG(joinUrl(aqc.c))}</div><div class="qrt"><p class="qrcode">${esc(aqc.c)}</p><p class="sknote">${esc(aqc.n||'Meja')}<br>Berlaku sampai <b>${fmtEnd(aqc.t)}</b></p></div></div><div class="shr2"><a class="skbtn wa" href="${waUrl(aqc.c,aqc.t)}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><button type="button" class="skbtn" data-a="ashare" data-v="${esc(aqc.c)}">Bagikan gambar QR</button></div>`:md==='q'?qrHTML():md==='c'?czHTML():md==='f'?`<div id="skf">${formHTML()}</div>`:md==='h'?`<div id="skh">${histHTML()}</div>`:newHTML();
+const modalBody=()=>md==='aq'&&aqc?`<div class="qrw"><div class="qrbox">${qrSVG(joinUrl(aqc.c))}</div><div class="qrt"><p class="qrcode">${esc(aqc.c)}</p><p class="sknote">${esc(aqc.n||'Meja')}<br>Berlaku sampai <b>${fmtEnd(aqc.t)}</b></p></div></div><div class="shr2"><a class="skbtn wa" href="${waUrl(aqc.c,aqc.t)}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><button type="button" class="skbtn" data-a="ashare" data-v="${esc(aqc.c)}">Bagikan gambar QR</button></div>`:md==='q'?qrHTML():md==='c'?czHTML():md==='f'?`<div id="skf">${formHTML()}</div>`:md==='h'?`<div id="skh">${histHTML()}</div>`:md==='k'?`<div id="skk" aria-live="polite">${leaveHTML()}</div>`:newHTML();
 function renderModal(){const o=document.getElementById('skov');if(!o)return;if(!md){o.hidden=true;o.innerHTML='';document.body.style.overflow='';return}
  o.hidden=false;o.innerHTML=`<div class="skpn" role="dialog" aria-modal="true" aria-label="${ttl[md]}"><div class="skph"><h3>${ttl[md]}</h3><button type="button" class="skbtn sm" data-a="close">Tutup</button></div><div class="skpb">${modalBody()}</div></div>`;document.body.style.overflow='hidden';const c=o.querySelector('[data-a=close]');if(c)c.focus()}
 function renderGame(){setTimeout(gref);md=null;document.body.style.overflow='';
@@ -544,11 +544,18 @@ function renderGame(){setTimeout(gref);md=null;document.body.style.overflow='';
  const ov='<div class="skov" id="skov" hidden></div>';
  const fresh=role&&!st.rounds.length&&st.names.every((x,i)=>x==='Pemain '+(i+1));
  if(role)$('list').innerHTML=`<div id="skshare">${shareHTML()}</div><h2 class="grp">Papan skor</h2><div id="skst">${statusHTML()}</div><div class="skb" id="skb">${boardHTML()}</div>
-<div class="skacts">${fresh?'<p class="hint">Meja baru. Tekan <b>Permainan baru</b> dulu untuk mengisi nama pemain dan angin kursi.</p>':''}<button type="button" class="skbtn go" data-a="open" data-v="f">Catat skor</button><div class="skrow"><button type="button" class="skbtn" data-a="open" data-v="h">Riwayat ronde</button></div><button type="button" class="skbtn dg newb" data-a="open" data-v="n">Permainan baru</button></div>${ov}`;
+<div class="skacts">${fresh?'<p class="hint">Meja baru. Tekan <b>Permainan baru</b> dulu untuk mengisi nama pemain dan angin kursi.</p>':''}<button type="button" class="skbtn go" data-a="open" data-v="f">Catat skor</button><div class="skrow"><button type="button" class="skbtn" data-a="open" data-v="h">Riwayat ronde</button></div><button type="button" class="skbtn dg newb" data-a="open" data-v="n">Permainan baru</button></div><button type="button" class="czlink leave" data-a="open" data-v="k">Keluar dari meja</button>${ov}`;
  else $('list').innerHTML=`<h2 class="grp">Gabung meja</h2><div class="lb">
-<div class="lbc"><h3>Masukkan kode meja</h3><p class="sknote">Kode meja dan QR code diberikan oleh <b>admin Queen Mahjong</b>, misalnya lewat WhatsApp. Scan QR-nya, atau ketik kodenya di sini.</p><label class="skl" for="jcode" style="display:block">Kode meja</label><div class="jrow"><input id="jcode" class="jin" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: QM4K" enterkeyhint="go"><button type="button" class="skbtn go" data-a="join">Gabung</button></div><p class="sknote jmsg" id="jmsg" aria-live="polite">${esc(endMsg)}</p></div></div>${ov}`;
+<div class="lbc"><h3>Masukkan kode meja</h3><p class="sknote" id="lbmsg" role="status">${endMsg||'Kode meja dan QR code diberikan oleh <b>admin Queen Mahjong</b>, misalnya lewat WhatsApp. Scan QR-nya, atau ketik kodenya di sini.'}</p><label class="skl" for="jcode" style="display:block">Kode meja</label><div class="jrow"><input id="jcode" class="jin" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: QM4K" enterkeyhint="go"><button type="button" class="skbtn go" data-a="join">Gabung</button></div><p class="sknote jmsg" id="jmsg" aria-live="polite"></p></div></div>${ov}`;
  endMsg=''}
-function ended(){const c=code;role=null;code='';ver='';q=[];srv=defSt();st=view();persist();clearTimeout(pollT);endMsg=`Meja ${c} sudah berakhir (waktunya habis atau ditutup admin). Minta kode meja baru dari admin.`;if(cur==='main')renderGame();else gref()}
+function toLobby(m){role=null;code='';ver='';q=[];srv=defSt();st=view();persist();clearTimeout(pollT);endMsg=m;if(cur==='main')renderGame();else gref()}
+function ended(){toLobby(`<b>Meja ${esc(code)} sudah berakhir</b> (waktunya habis atau ditutup admin). Minta kode meja baru dari admin.`)}
+/* Keluar dari meja, misalnya untuk pindah meja: hanya HP ini yang keluar, skor di meja tidak berubah */
+let lv={};/* isi pop-up: w = sedang mengirim skor terakhir, x = gagal terkirim */
+const leaveHTML=()=>`<p class="sknote">${lv.x?'<span class="czwarn">Skor terakhir dari HP ini belum terkirim ke meja.</span> Periksa internet, lalu coba lagi. Kalau keluar sekarang, skor itu <b>hilang</b>.':code?`Hanya HP ini yang keluar. Skor di meja <b>${esc(code)}</b> tetap tersimpan dan pemain lain bisa lanjut bermain. Untuk kembali, masukkan lagi kode <b>${esc(code)}</b>.`:'Skor yang tercatat di HP ini akan <b>terhapus</b>.'}</p><div class="shr2"><button type="button" class="skbtn go" data-a="leave"${lv.w?' disabled':''}>${lv.w?'Mengirim skor terakhir…':lv.x?'Coba lagi':'Keluar dari meja'}</button>${lv.x?'<button type="button" class="skbtn dg" data-a="leave" data-v="x">Keluar tanpa mengirim</button>':''}<button type="button" class="skbtn" data-a="close">Tetap di meja ini</button></div>`;
+async function leave(force){const me=lv={},ref=()=>{const e=$('skk');if(e)e.innerHTML=leaveHTML()};
+ if(!force&&code&&q.length){me.w=1;ref();const ok=await drain();if(lv!==me||md!=='k'||!role)return;if(!ok){lv={x:1};ref();return}}
+ toLobby(code&&`<b>Sudah keluar dari meja ${esc(code)}.</b> Masukkan kode meja yang baru, atau ${esc(code)} untuk kembali.`);window.scrollTo(0,0)}
 setInterval(()=>{if(role&&code&&endOf(ver)&&Date.now()>endOf(ver))ended()},30000);
 const waText=(c,t)=>`Kode meja Queen Mahjong: *${c}*${t?`\nBerlaku sampai ${fmtEnd(t)}.`:''}\nBuka link ini untuk bergabung:\n${joinUrl(c)}`;
 const waUrl=(c,t)=>'https://wa.me/?text='+encodeURIComponent(waText(c,t));
@@ -575,33 +582,35 @@ const refreshAll=()=>{gref();if(cur!=='main'||!role)return;const sh=$('skshare')
  if(b&&!(Date.now()-lastType<3000&&document.activeElement&&b.contains(document.activeElement)))b.innerHTML=boardHTML();if(h)h.innerHTML=histHTML();if(md==='f')refForm()};
 let busy=false,sent=0,flushT=null,pollT=null,lastType=0,refreshing=false,lastAt=0;
 const flushSoon=()=>{clearTimeout(flushT);flushT=setTimeout(flush,150)};
+/* kirim sisa perubahan sekarang juga; true kalau semuanya sudah tersimpan di meja */
+const drain=async()=>{const end=Date.now()+8000;let n=0;while(role&&q.length&&Date.now()<end){if(!busy){if(n++&&(sync==='err'||sync==='off'))break;sync='idle';clearTimeout(flushT);flush()}await new Promise(r=>setTimeout(r,80))}return!q.length};
 const api=(body)=>fetch('/api/meja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 async function flush(){if(busy||!role||!code)return;if(!q.length){setSync('ok');return}
- busy=true;const n=sent=q.length,ns=view();let retry=0;
- try{const r=await api({c:code,base:ver,s:ns});
-  if(r.status===200){const d=await r.json();srv=ns;ver=String(d.v);q=q.slice(n);sync='ok';lastAt=Date.now()}
-  else if(r.status===409){const d=await r.json();const x=parseSt(d.s);if(x){srv=x;ver=String(d.v)}retry=1}
+ busy=true;const c0=code,n=sent=q.length,ns=view();let retry=0;
+ try{const r=await api({c:code,base:ver,s:ns}),d=r.status===200||r.status===409?await r.json():null;if(code!==c0)throw 0;/* sudah keluar atau pindah meja: abaikan */
+  if(r.status===200){srv=ns;ver=String(d.v);q=q.slice(n);sync='ok';lastAt=Date.now()}
+  else if(r.status===409){const x=parseSt(d.s);if(x){srv=x;ver=String(d.v)}retry=1}
   else if(r.status===404){busy=false;sent=0;ended();return}
   else if(r.status===503)sync='off';
   else{sync='err';retry=4000}
- }catch(e){sync='err';retry=4000}
+ }catch(e){if(code===c0){sync='err';retry=4000}}
  busy=false;sent=0;st=view();persist();refreshAll();
  if(retry===1)flushSoon();else if(retry){clearTimeout(flushT);flushT=setTimeout(flush,retry)}else if(q.length)flushSoon()}
 async function getMeja(c,v){const r=await fetch('/api/meja?c='+encodeURIComponent(c)+(v?'&v='+encodeURIComponent(v):''),{cache:'no-store'});return{st:r.status,d:r.status===200?await r.json():null}}
-async function poll(manual){clearTimeout(pollT);if(!role||!code||cur!=='main'||document.hidden||refreshing)return;const v0=ver;refreshing=true;setSync(sync);
- try{const {st:c,d}=await getMeja(code,ver);
+async function poll(manual){clearTimeout(pollT);if(!role||!code||cur!=='main'||document.hidden||refreshing)return;const v0=ver,c0=code;refreshing=true;setSync(sync);
+ try{const {st:c,d}=await getMeja(code,ver);if(code!==c0)throw 0;
   if(c===200){const x=parseSt(d.s);if(x&&!busy&&ver===v0){srv=x;ver=String(d.v);st=view();persist();refreshAll()}lastAt=Date.now();if(!q.length)sync='ok'}
   else if(c===204){lastAt=Date.now();if(!q.length)sync='ok'}
   else if(c===404){refreshing=false;if(!busy)ended();return}
   else if(c===503)setSync('off');else setSync('err');
- }catch(e){setSync('err')}
- refreshing=false;if(manual&&sync!=='err'){justDone=true;$('grefmsg').textContent='Skor sudah diperbarui.';clearTimeout(doneT);doneT=setTimeout(()=>{justDone=false;gref()},1800)}else if(manual)$('grefmsg').textContent='Gagal memperbarui. Periksa internet.';setSync(sync)}
+ }catch(e){if(code===c0)setSync('err')}
+ refreshing=false;if(code!==c0){setSync(sync);return}if(manual&&sync!=='err'){justDone=true;$('grefmsg').textContent='Skor sudah diperbarui.';clearTimeout(doneT);doneT=setTimeout(()=>{justDone=false;gref()},1800)}else if(manual)$('grefmsg').textContent='Gagal memperbarui. Periksa internet.';setSync(sync)}
 async function join(raw){const c=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),msg=t=>{const m=$('jmsg');if(m)m.textContent=t};
  if(role&&c===code){poll();return}
  if(c.length<4){msg('Kode meja terdiri dari 4 huruf/angka.');return}
  msg('Mencari meja…');
  try{const {st:r,d}=await getMeja(c,'');
-  if(r===200){const x=parseSt(d.s);if(!x){msg('Data meja tidak bisa dibaca.');return}role='meja';code=c;ver=String(d.v);srv=x;q=[];sync='ok';lastAt=Date.now();st=view();persist();renderGame();return}
+  if(r===200){const x=parseSt(d.s);if(!x){msg('Data meja tidak bisa dibaca.');return}role='meja';code=c;ver=String(d.v);srv=x;q=[];fm=fm0();sync='ok';lastAt=Date.now();st=view();persist();renderGame();return}
   msg(r===404?'Meja '+c+' tidak ditemukan atau waktunya sudah habis. Periksa kodenya, atau minta kode baru dari admin.':r===503?'Berbagi skor belum aktif di website ini.':'Tidak bisa tersambung. Coba lagi.');
   if(cur==='main'&&!$('jmsg'))alert('Meja dengan kode '+c+' tidak ditemukan.');
  }catch(e){msg('Tidak ada koneksi internet. Coba lagi.')}}
@@ -724,11 +733,12 @@ $('list').addEventListener('click',e=>{if(cur!=='main'&&cur!=='admin')return;if(
  if(a[0]==='a'&&['alogin','alogout','ajam','abuat','atutup','aqr','ashare','ajoin'].includes(a)){admAct(a,v);return}
  if(a==='cz'){czAct(v);return}
  if(a==='join'){join(($('jcode')||{}).value);return}
- if(a==='copy'){const t=joinUrl(code),m=$('cpmsg');const ok=()=>{if(m)m.textContent='Link sudah disalin.'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{if(m)m.textContent=t});else if(m)m.textContent=t;return}if(a==='open'){md=v;if(v==='n'){nn=st.names.length;drp='win';dnm=[0,1,2,3].map(k=>k<nn?st.names[k]:'Pemain '+(k+1));dps=st.pos.concat([0,1,2,3].filter(q=>!st.pos.includes(q)))}renderModal()}else if(a==='close'){md=md==='c'&&cz.from==='f'?'f':null;renderModal();const o=document.querySelector('[data-a=open][data-v="'+v+'"]')}else if(a==='m'){fm.m=v;refForm()}else if(a==='w'){fm.w=i;if(fm.d===i)fm.d=-1;refForm()}else if(a==='sd'){fm.sd=v==='1';refForm()}else if(a==='d'){fm.d=i;refForm()}else if(a==='f'){fm.f=+v;refForm()}
+ if(a==='leave'){leave(v==='x');return}
+ if(a==='copy'){const t=joinUrl(code),m=$('cpmsg');const ok=()=>{if(m)m.textContent='Link sudah disalin.'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{if(m)m.textContent=t});else if(m)m.textContent=t;return}if(a==='open'){md=v;lv={};if(v==='n'){nn=st.names.length;drp='win';dnm=[0,1,2,3].map(k=>k<nn?st.names[k]:'Pemain '+(k+1));dps=st.pos.concat([0,1,2,3].filter(q=>!st.pos.includes(q)))}renderModal()}else if(a==='close'){md=md==='c'&&cz.from==='f'?'f':null;renderModal();const o=document.querySelector('[data-a=open][data-v="'+v+'"]')}else if(a==='m'){fm.m=v;refForm()}else if(a==='w'){fm.w=i;if(fm.d===i)fm.d=-1;refForm()}else if(a==='sd'){fm.sd=v==='1';refForm()}else if(a==='d'){fm.d=i;refForm()}else if(a==='f'){fm.f=+v;refForm()}
  else if(a==='save'&&valid()&&!gstate().over){act({t:'add',r:fm.m==='d'?{id:gid(),t:'d',w:-1,d:-1,f:0,dl:st.names.map(()=>0)}:{id:gid(),t:'w',w:fm.w,d:fm.sd?-1:fm.d,f:fm.f,dl:calc(fm.w,fm.sd,fm.d,fm.f)}});fm.w=-1;fm.d=-1;fm.f=0;md=null;refAll()}
  else if(a==='del'){const r=st.rounds[i];if(r)act({t:'del',id:r.id});refAll()}else if(a==='undo'){const r=st.rounds[st.rounds.length-1];if(r)act({t:'del',id:r.id});refAll()}
  else if(a==='np'||a==='shuf'||a==='rp'||a==='wp'){if(a==='np')nn=+v;else if(a==='rp')drp=v;else if(a==='wp'){const o=dps.indexOf(+v);[dps[i],dps[o]]=[dps[o],dps[i]]}else{for(let k=3;k>0;k--){const r=Math.floor(Math.random()*(k+1));[dps[k],dps[r]]=[dps[r],dps[k]]}if(!dps.slice(0,nn).includes(0)){const o=dps.indexOf(0),r=Math.floor(Math.random()*nn);[dps[r],dps[o]]=[dps[o],dps[r]]}}document.querySelector('.skpb').innerHTML=modalBody();const q=document.querySelector(a==='shuf'?'[data-a=shuf]':a==='wp'?'[data-a=wp][data-i="'+i+'"][data-v="'+v+'"]':'[data-a='+a+'][data-v="'+v+'"]');if(q)q.focus()}
- else if(a==='newgo'&&dps.slice(0,nn).includes(0)){const ns=defSt();ns.names=Array.from({length:nn},(_,k)=>String(dnm[k]||'').trim().slice(0,14)||'Pemain '+(k+1));ns.pos=dps.slice(0,nn);ns.d0=ns.pos.indexOf(0);ns.rp=drp;fm={m:'w',w:-1,sd:true,d:-1,f:0};if(role){act({t:'new',s:ns});renderGame()}}});
+ else if(a==='newgo'&&dps.slice(0,nn).includes(0)){const ns=defSt();ns.names=Array.from({length:nn},(_,k)=>String(dnm[k]||'').trim().slice(0,14)||'Pemain '+(k+1));ns.pos=dps.slice(0,nn);ns.d0=ns.pos.indexOf(0);ns.rp=drp;fm=fm0();if(role){act({t:'new',s:ns});renderGame()}}});
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jcode'){e.preventDefault();join(e.target.value)}if(e.key==='Enter'&&e.target.id==='apin'){e.preventDefault();admAct('alogin')}});
 $('list').addEventListener('input',e=>{if(cur!=='main')return;const t=e.target;if(t.classList.contains('skdn')){dnm[+t.dataset.k]=t.value.slice(0,14);const ss=$('skss');if(ss)ss.innerHTML=seatSum();return}
  if(t.classList.contains('skn')){lastType=Date.now();act({t:'name',i:+t.dataset.i,n:t.value.slice(0,14)});refForm();if($('skh'))$('skh').innerHTML=histHTML();if($('skst'))$('skst').innerHTML=statusHTML()}});
