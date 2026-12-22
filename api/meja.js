@@ -12,6 +12,11 @@
 // POST /api/meja {c, base, s}            -> simpan jika versi masih `base` -> {v}; jika HP lain
 //                                           sudah menyimpan lebih dulu -> 409 {v, s}
 // Versi berbentuk "<habis>-<waktu simpan>" (milidetik), jadi HP tahu kapan meja berakhir.
+//
+// Aturan faan yang dinonaktifkan admin, berlaku untuk semua meja:
+// GET  /api/meja?a=aturan[&t=angka]      -> {off:[nama aturan]}. Tanpa t, jawabannya disimpan 20 detik
+//                                           di CDN Vercel (hemat perintah Redis); dengan t selalu terbaru.
+// POST /api/meja {a:'aturan', pin, n, on} -> aktifkan (on:true) atau nonaktifkan (on:false) aturan n -> {off}
 
 const crypto = require('crypto');
 
@@ -30,6 +35,7 @@ const PIN = process.env.ADMIN_PASSWORD || process.env.ADMIN_PIN || '';
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX = 20000;
 const MAX_JAM = 72;
+const OFF = 'mj:nonaktif'; // daftar nama aturan yang dinonaktifkan (Redis set, tanpa batas waktu)
 
 // Simpan hanya jika versi belum berubah; sisa waktu meja tidak berubah (KEEPTTL).
 const CAS = `local cur=redis.call('GET',KEYS[2])
@@ -63,6 +69,11 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       if (!URL_ || !TOKEN) return res.status(503).json({ error: 'nostore' });
+      if (req.query.a === 'aturan') {
+        const off = await redis(['SMEMBERS', OFF]);
+        if (!req.query.t) res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20');
+        return res.status(200).json({ off: off || [] });
+      }
       const c = String(req.query.c || '').toUpperCase();
       if (!codeOk(c)) return res.status(400).json({ error: 'code' });
       const raw = await redis(['GET', 'm:' + c]);
@@ -77,11 +88,16 @@ module.exports = async (req, res) => {
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
     if (!b || typeof b !== 'object') return res.status(400).json({ error: 'body' });
 
-    if (b.a === 'cek' || b.a === 'buat' || b.a === 'tutup') {
+    if (b.a === 'cek' || b.a === 'buat' || b.a === 'tutup' || b.a === 'aturan') {
       if (!PIN) return res.status(503).json({ error: 'nopin' });
       if (!pinOk(b.pin)) { await slow(); return res.status(401).json({ error: 'pin' }); }
       if (b.a === 'cek') return res.status(200).json({ ok: true });
       if (!URL_ || !TOKEN) return res.status(503).json({ error: 'nostore' });
+      if (b.a === 'aturan') {
+        if (typeof b.n !== 'string' || !/^[\w /-]{2,40}$/.test(b.n) || typeof b.on !== 'boolean') return res.status(400).json({ error: 'aturan' });
+        await redis([b.on ? 'SREM' : 'SADD', OFF, b.n]);
+        return res.status(200).json({ off: await redis(['SMEMBERS', OFF]) });
+      }
       if (b.a === 'tutup') {
         const c = String(b.c || '').toUpperCase();
         if (!codeOk(c)) return res.status(400).json({ error: 'code' });
