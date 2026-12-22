@@ -290,6 +290,46 @@ span.skn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 .admf{text-align:center;margin:44px 0 0}.admf a{display:inline-block;padding:10px 18px;font-size:12px;letter-spacing:.06em;color:var(--muted,#c8ab84);opacity:.45;text-decoration:none}main[data-page=admin] .admf{display:none}.ig{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.ig{display:inline-flex;align-items:center;gap:8px;color:var(--faan);text-decoration:none;border:1px solid var(--edge);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;background:rgba(12,61,45,.6)}
 .igtop{display:flex;justify-content:center;margin:4px 0 14px}
 .igfoot{text-align:center;padding:36px 0 8px;border-top:1px solid var(--line);margin-top:20px;color:var(--mute);font-size:14px}.igfoot p{margin:0 0 12px}
+/* Tampilan card: setiap bagian duduk di kartunya sendiri, sama di semua halaman */
+:root{--card:linear-gradient(180deg,#134b37,#0b3526);--cardb:rgba(201,161,74,.55);--cards:0 10px 22px rgba(0,0,0,.34)}
+.hand,.hand.inl{padding:0;margin:0 0 16px;gap:0;border:1px solid var(--cardb);border-radius:18px;background:var(--card);box-shadow:var(--cards);overflow:hidden}
+.grp+.hand{border-top:1px solid var(--cardb)}
+.grp{margin:36px 0 16px}
+.hand:not(.inl){grid-template-columns:minmax(0,1fr) 78px}
+.hand:not(.inl)>div:first-child{padding:16px 14px 16px 18px}
+.hand h2{margin-bottom:4px}
+.hand .faan,[data-page=lain] .hand .faan{grid-row:1;grid-column:2;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:10px 6px;text-align:center;background:rgba(3,18,13,.34);border-left:1px solid var(--cardb)}
+[data-skin=emas] .hand .tiles{grid-column:1/-1;margin:0;border:0;border-top:1px solid var(--cardb);border-radius:0;background:#0a2c20;box-shadow:none;padding:14px 12px 17px}
+.hand .note{grid-column:1/-1;padding:0 18px 14px;background:#0a2c20;text-align:center}
+[data-page=lain] .hand:not(.inl){grid-template-columns:minmax(0,1fr) 72px}
+[data-page=lain] .hand.inl{grid-template-columns:minmax(0,1fr) auto 72px}
+[data-page=lain] .inl h2{padding:14px 4px 0 18px;margin:0}
+@media (max-width:520px){[data-page=lain] .hand h2{font-size:20px}[data-skin=emas] [data-page=lain] .hand.inl .tiles{margin-right:10px;padding:7px 6px 10px}[data-page=lain] .hand.inl{grid-template-columns:minmax(0,1fr) auto 64px}}
+.lbc .skl:first-child{margin-top:0}html{min-height:100%}
+[data-page=lain] .inl .rule{grid-column:1/3;margin:0;padding:8px 14px 16px 18px}
+[data-page=lain] .hand.inl .faan{grid-column:3;grid-row:1/3}
+[data-skin=emas] [data-page=lain] .hand.inl .tiles{grid-column:2;grid-row:1;align-self:center;margin:14px 12px 0 0;padding:7px 8px 10px;border:0;border-radius:10px}
+.shb,.skst,.skc:not(.top),.lbc,.newt,.trow,.skr,.skseat,.skt2,.czres,.skacts{background:var(--card);border:1px solid var(--cardb);border-radius:18px;box-shadow:var(--cards)}
+.shb{padding:8px 10px 8px 18px}
+.skst{padding:16px}
+.skb{gap:12px}
+.skc.top{border-radius:20px}
+.skc.row{padding:14px 16px}
+.skacts{padding:16px;margin-top:16px}.skacts>.skbtn.go{margin-top:0}.skacts .hint{margin:0 0 14px}
+.lbc{padding:18px}
+.trow{padding:12px 10px 12px 16px}
+.skr{padding:14px 16px;margin-bottom:12px}.skrh .skbtn{flex:none}
+.skd span{background:rgba(3,18,13,.4)}
+.skseat{padding:10px 14px}
+.czres{background:#134b37}
+.skpb .skl{margin:14px 0 0;padding:14px 16px 10px;color:var(--ink);background:#124733;border:1px solid var(--cardb);border-bottom:0;border-radius:18px 18px 0 0}
+.skpb .skl+.skrow,.skpb .skl+.czrow,.skpb .skl+.czhand,.skpb .skl+.czfrom,.skpb .skl+.skseats,.skpb .skl+.skrow+.skrow{margin:0!important;padding:0 14px 16px;background:#124733;border:1px solid var(--cardb);border-top:0;border-radius:0 0 18px 18px}
+.skpb .skl+.skrow:has(+.skrow){border-bottom:0;border-radius:0;padding-bottom:8px}
+.skpb .skl+.skseats .skseat{background:rgba(3,18,13,.3);box-shadow:none;border-color:transparent;border-radius:12px;padding:8px 12px}
+.skpb .skl+.czhand{padding-top:4px}
+.skpb .czrow{gap:7px 4px}
+.skpb .czrow .t{--w:min(32px,calc((100vw - 99px)/9))}
+@media (max-width:360px){.skpb .skl+.skseats{padding:0 8px 12px}.skpb .skl+.skseats .skseat{padding:8px}}
 </style>
 </head>
 <body>
@@ -632,11 +672,11 @@ function renderAdmin(msg){md=null;document.body.style.overflow='';adm.list=adm.l
  $('lede').textContent='Buat meja untuk pelanggan, lalu kirim kode atau QR-nya lewat WhatsApp.';
  const nw=admNew&&admNew.t>Date.now()?`<div class="newt"><h3>Meja baru siap</h3><div class="qrw"><div class="qrbox">${qrSVG(joinUrl(admNew.c))}</div><div class="qrt"><p class="qrcode">${esc(admNew.c)}</p><p class="sknote">${esc(admNew.n||'Meja')}<br>Berlaku sampai <b>${fmtEnd(admNew.t)}</b></p></div></div>
 <div class="shr2"><a class="skbtn wa" href="${waUrl(admNew.c,admNew.t)}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><button type="button" class="skbtn" data-a="ashare" data-v="${esc(admNew.c)}">Bagikan gambar QR</button><button type="button" class="skbtn" data-a="ajoin" data-v="${esc(admNew.c)}">Masuk ke meja ini</button></div></div>`:'';
- $('list').innerHTML=`<div class="adm"><h2 class="grp">Buat meja baru</h2>
+ $('list').innerHTML=`<div class="adm"><h2 class="grp">Buat meja baru</h2><div class="lbc">
 <label class="skl" for="anama">Nama meja (opsional, hanya terlihat di HP admin)</label><input id="anama" class="lbl" maxlength="24" placeholder="Contoh: Meja 2 / Pak Budi" autocomplete="off">
 <div class="skl">Batas waktu</div><div class="skrow">${HARI.map(j=>`<button type="button" class="skbtn${admJam===j?' on':''}" data-a="ajam" data-v="${j}" aria-pressed="${admJam===j}">${j} hari</button>`).join('')}</div>
 <p class="sknote">Meja tertutup otomatis <b>${admJam} hari</b> (${admJam*24} jam) setelah dibuat. Paling lama 3 hari. Skor di meja itu ikut terhapus.</p>
-<button type="button" class="skbtn go" data-a="abuat"${admBusy?' disabled':''}>${admBusy?'Membuat…':'Buat meja'}</button><p class="sknote jmsg" id="amsg" aria-live="polite">${esc(msg||'')}</p>${nw}
+<button type="button" class="skbtn go" data-a="abuat"${admBusy?' disabled':''}>${admBusy?'Membuat…':'Buat meja'}</button><p class="sknote jmsg" id="amsg" aria-live="polite">${esc(msg||'')}</p></div>${nw}
 <h2 class="grp">Meja aktif</h2>${adm.list.length?`<div class="tlist">${adm.list.slice().sort((a,b)=>a.t-b.t).map(admRow).join('')}</div>`:'<p class="sknote">Belum ada meja aktif yang dibuat dari HP ini.</p>'}
 <button type="button" class="czlink leave" data-a="alogout">Keluar dari admin</button></div>${ov}`}
 const admApi=b=>fetch('/api/meja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
