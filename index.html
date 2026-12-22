@@ -372,6 +372,7 @@ span.skn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 .skpb .skl+.skseats .skseat{background:none;padding-left:0;padding-right:0}
 .czres{background:#1a3329}
 .hint{border:0;background:#24473a}
+@media (max-width:370px){.shb{padding-left:14px;gap:5px}.shb .skbtn.sm{padding:6px 10px}}
 /* Kalkulator faan: tiap set berjarak, kong bisa terbuka/tertutup */
 .czhand{gap:14px 16px;align-items:flex-start;align-content:flex-start;min-height:122px}
 .czhand .t{--w:min(30px,calc((100vw - 104px)/9))}
@@ -544,7 +545,7 @@ function renderGame(){setTimeout(gref);md=null;document.body.style.overflow='';
  const ov='<div class="skov" id="skov" hidden></div>';
  const fresh=role&&!st.rounds.length&&st.names.every((x,i)=>x==='Pemain '+(i+1));
  if(role)$('list').innerHTML=`<div id="skshare">${shareHTML()}</div><h2 class="grp">Papan skor</h2><div id="skst">${statusHTML()}</div><div class="skb" id="skb">${boardHTML()}</div>
-<div class="skacts">${fresh?'<p class="hint">Meja baru. Tekan <b>Permainan baru</b> dulu untuk mengisi nama pemain dan angin kursi.</p>':''}<button type="button" class="skbtn go" data-a="open" data-v="f">Catat skor</button><div class="skrow"><button type="button" class="skbtn" data-a="open" data-v="h">Riwayat ronde</button></div><button type="button" class="skbtn dg newb" data-a="open" data-v="n">Permainan baru</button></div><button type="button" class="czlink leave" data-a="open" data-v="k">Keluar dari meja</button>${ov}`;
+<div class="skacts">${fresh?'<p class="hint">Meja baru. Tekan <b>Permainan baru</b> dulu untuk mengisi nama pemain dan angin kursi.</p>':''}<button type="button" class="skbtn go" data-a="open" data-v="f">Catat skor</button><div class="skrow"><button type="button" class="skbtn" data-a="open" data-v="h">Riwayat ronde</button></div><button type="button" class="skbtn dg newb" data-a="open" data-v="n">Permainan baru</button></div>${ov}`;
  else $('list').innerHTML=`<h2 class="grp">Gabung meja</h2><div class="lb">
 <div class="lbc"><h3>Masukkan kode meja</h3><p class="sknote" id="lbmsg" role="status">${endMsg||'Kode meja dan QR code diberikan oleh <b>admin Queen Mahjong</b>, misalnya lewat WhatsApp. Scan QR-nya, atau ketik kodenya di sini.'}</p><label class="skl" for="jcode" style="display:block">Kode meja</label><div class="jrow"><input id="jcode" class="jin" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: QM4K" enterkeyhint="go"><button type="button" class="skbtn go" data-a="join">Gabung</button></div><p class="sknote jmsg" id="jmsg" aria-live="polite"></p></div></div>${ov}`;
  endMsg=''}
@@ -566,12 +567,12 @@ async function shareQR(c,t){const cv=document.createElement('canvas'),q2=qrcode(
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:waText(c,t)})}catch(e){}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
 const joinUrl=c=>location.origin+location.pathname+'#meja='+c;
-function shareHTML(){
+function shareHTML(){const out='<button type="button" class="skbtn sm" data-a="open" data-v="k" aria-label="Keluar dari meja">Keluar</button>';
  if(!code){const t=sync==='off'?'Berbagi skor belum aktif. Skor hanya tersimpan di HP ini.':sync==='err'?'Tidak ada internet. Kode meja dibuat saat tersambung.':'Menyiapkan kode meja…';
-  return `<div class="shb"><span class="dot ${sync==='off'||sync==='err'?'x':'w'}"></span><span class="shs">${t}</span></div>`}
+  return `<div class="shb"><span class="dot ${sync==='off'||sync==='err'?'x':'w'}"></span><span class="shs">${t}</span>${out}</div>`}
  const hm=lastAt?new Date(lastAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'';
  const d=refreshing?['w','Memuat…']:sync==='err'?['x','Gagal']:q.length?['w','Menyimpan…']:['',hm||'Siap'];
- return `<div class="shb"><span class="shl">Meja</span><b class="shcode">${esc(code)}</b><span class="shs"><span class="dot ${d[0]}"></span>${d[1]}</span><button type="button" class="skbtn sm" data-a="open" data-v="q">QR</button></div>`}
+ return `<div class="shb"><span class="shl">Meja</span><b class="shcode">${esc(code)}</b><span class="shs"><span class="dot ${d[0]}"></span>${d[1]}</span><button type="button" class="skbtn sm" data-a="open" data-v="q">QR</button>${out}</div>`}
 const setSync=x=>{sync=x;const e=$('skshare');if(e&&cur==='main')e.innerHTML=shareHTML();gref()};
 let doneT=null,justDone=false;
 function gref(){const b=$('gref');if(!b)return;b.hidden=!(cur==='main'&&role&&code);b.classList.toggle('spin',refreshing);b.classList.toggle('ok',justDone);b.disabled=refreshing;$('greft').textContent=refreshing?'Memuat…':justDone?'Sudah terbaru':'Perbarui skor'}
