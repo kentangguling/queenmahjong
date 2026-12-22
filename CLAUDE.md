@@ -11,20 +11,23 @@ Instagram: @queenmahjong.kendari (Kendari, Indonesia).
 
 ## Code layout
 - The whole site is ONE self-contained file: `index.html` (inline CSS + JS, no build step, no framework). Keep it that way. The only other code is `api/meja.js`, a tiny Vercel serverless function for the shared table (see below). The QR generator (qrcode-generator 1.4.4, MIT) is pasted minified into its own `<script>` in `index.html`.
-- Fonts from Google Fonts: Playfair Display (titles, faan numbers), Bricolage Grotesque (body), Noto Serif TC (Chinese tile characters).
+- Fonts from Google Fonts: Bricolage Grotesque (all text), Playfair Display (only the shared QR picture), Noto Serif TC (Chinese tile characters).
 - Hash routing: rules pages `#umum` (Common Hands, default front page), `#limit` (Limit hands), `#lain` (Faan Lainnya); game page `#main` (old `#skor` links go there; `#meja=CODE` joins a table). Fixed bottom menu: the 3 rules tabs + a separate-looking ▶ "Mulai permainan" button ("Lanjut permainan" when this phone has a role). On the game page the menu is replaced by one "← Aturan main" button. Swipe/arrow keys switch rules pages only.
 - Instagram button (@queenmahjong.kendari, links to instagram.com/queenmahjong.kendari) sits at the top of every page above the title.
 - Tiles are drawn by JS from short codes: `1m`–`9m` characters (萬), `1p`–`9p` circles (dots, SVG), `1s`–`9s` bamboo (SVG, 1s is a bird), winds `E S W N`, dragons `R` 中 `G` 發 `B` white (blue frame), flowers `J K L M` (1–4), seasons `T U V X` (1–4) with hand-drawn SVG pictures. Hand strings use spaces between sets, e.g. `'1p2p3p EEE RR'`.
 
-## Theme (current: emerald green + gold, matching the Instagram logo)
-- Background deep emerald (`--bg:#06241a`, radial glow `#0f4a36` at top), gold accents `#e6c46e` (`--faan`), borders `#c9a14a` (`--edge`), cream tiles `#faf3dc`, text cream `#f6ead2`, muted `#c8ab84`, lines `#1e5240`, tile felt strip `#0f5a42`.
-- Bottom menu is near-black green `rgba(3,18,13,.95)` with gold border so it stands apart. Section headers (`.grp`) are gold-bordered bands with ◆.
-- Earlier the site was maroon + gold; the owner switched to green + gold. Only one theme — no theme picker.
+## Theme (current: modern minimalist cards, dark green + gold; owner's choice)
+- Flat and plain: solid background `#0a1b15`, every section sits in its own flat card (`--card:#132a21`, 18px corners, no border, no shadow), controls `#24473a`, text `#f3f1e8`, muted `#9fb3a9`. No ornaments, no glow, titles left-aligned, one typeface (Bricolage Grotesque).
+- Gold `#e6c46e` (`--faan`) is mainly for faan numbers, the active choice, main buttons, links and the "Juara 1" card.
+- Example hands: defining sets stay bright with a thin gold base, the others are dimmed.
+- Bottom menu is near-black `#040c09` with a thin border so it stands apart from the cards.
+- The CSS is layered: the original theme, then the "Tampilan card" block, then the "Gaya modern minimalis" block at the end of `<style>`, which wins. Change the look there.
+- Earlier looks: maroon + gold, then ornate emerald + gold. Only one theme, no theme picker.
 
 ## Pages and content rules
-- **Common Hands** (sorted lowest → highest faan): All in Chow 1, Mixed Orphans 1, All in Pong 3, Mixed one suit 3, Seven Pairs 4, Small Dragons 5, Small Winds 6, All one suit 7, Great Dragons 8. Each has an Indonesian description with key words in `<b>`, and an example hand where the defining sets glow gold (others dimmed), sets slightly spaced apart. Example tiles must fit on ONE line on a phone (sizes use container query units).
+- **Common Hands** (sorted lowest → highest faan): All in Chow 1, Mixed Orphans 1, All in Pong 3, Mixed one suit 3, Seven Pairs 4, Small Dragons 5, Small Winds 6, All one suit 7, Great Dragons 8. Each has an Indonesian description with key words in `<b>`, and an example hand where the defining sets stay bright (others dimmed), sets slightly spaced apart. Example tiles must fit on ONE line on a phone (sizes use container query units).
 - **Limit hands**: All Honor Tiles 10, All Concealed Pong 10, All Terminals 10, Nine Gates 10, Great Winds 13, All Kongs 13, Thirteen Orphans 13. (The Skor page now allows up to 13 faan, so these values match it.)
-- **Faan Lainnya**: Indonesian titles (Angin Kursi, Angin Ronde, Naga, Tanpa Bunga/Musim, Bunga/Musim Angin Sendiri, Semua Bunga 2, Semua Musim 2, Ambil Sendiri, Tangan Tertutup, Merampas Kong, Menang dari Ubin Terakhir, Tangan Langit 13, Tangan Bumi 13). Faan number sits in its own column with a gold divider.
+- **Faan Lainnya**: Indonesian titles (Angin Kursi, Angin Ronde, Naga, Tanpa Bunga/Musim, Bunga/Musim Angin Sendiri, Semua Bunga 2, Semua Musim 2, Ambil Sendiri, Tangan Tertutup, Merampas Kong, Menang dari Ubin Terakhir, Tangan Langit 13, Tangan Bumi 13). Faan number sits in its own column on the right.
 - Terminology the owner chose: "Angin Ronde" = prevailing wind, "Angin Kursi" = seat wind, "kehormatan" = honor tiles, keep "pair" (don't translate), "All in Pong" / "All Concealed Pong" (not "Triplets"), hand titles stay in English on Common/Limit pages.
 
 ## Admin page (`#admin`)
