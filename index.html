@@ -372,6 +372,16 @@ span.skn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 .skpb .skl+.skseats .skseat{background:none;padding-left:0;padding-right:0}
 .czres{background:#1a3329}
 .hint{border:0;background:#24473a}
+/* Kalkulator faan: tiap set berjarak, kong bisa terbuka/tertutup */
+.czhand{gap:14px 16px;align-items:flex-start;align-content:flex-start;min-height:122px}
+.czhand .t{--w:min(30px,calc((100vw - 104px)/9))}
+.czg{display:flex;flex-direction:column;gap:9px}.czgt{display:flex;gap:3px}
+.czg.lone{opacity:.6}.czg.lone .czgt{flex-wrap:wrap;gap:6px 8px}
+.czk{display:flex;min-width:132px;background:#0a1b15;border-radius:10px;padding:3px}
+.czk button{flex:1;appearance:none;border:0;background:none;color:var(--mute);font:700 12px 'Bricolage Grotesque',system-ui,sans-serif;min-height:38px;padding:0 4px;border-radius:8px;cursor:pointer}
+.czk button.on{background:var(--faan);color:#0a1b15}.czk button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.czduo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.skpb .czduo .skl{padding:14px 12px 10px}.skpb .czduo .skl+.czrow{padding:0 12px 16px}
+.czmsg+.czmsg{margin-top:4px}
 </style>
 </head>
 <body>
@@ -618,22 +628,22 @@ function czScore(h,o){// o: sd, sw, rw (codes), cc, rob, last, sp(0/1/2), pw, fl
   if(hasF.length===4)list.push(['Semua Bunga',2]);else if(fl.includes(F[si-1]))list.push(['Bunga Angin Sendiri',1]);
   if(hasS.length===4)list.push(['Semua Musim',2]);else if(fl.includes(S[si-1]))list.push(['Musim Angin Sendiri',1]);return list};
  const suitInfo=()=>{const suits=new Set(h.filter(c=>!czIsH(c)).map(c=>c[1])),hon=h.some(czIsH);return{suits,hon,allTH:h.every(c=>czIsH(c)||czTerm(c))}};
- if(o.sp)cands.push({limit:13,items:[[o.sp===1?'Tangan Langit':'Tangan Bumi',13]]});
  // thirteen orphans
  const TO=['1m','9m','1p','9p','1s','9s',...CZH];
- if(n===14&&TO.every(c=>cnt[c]>=1)&&h.every(c=>TO.includes(c)))cands.push({limit:13,items:[['Thirteen Orphans',13]]});
+ if(n===14&&TO.every(c=>cnt[c]>=1)&&h.every(c=>TO.includes(c))){const x=TO.find(c=>cnt[c]===2);
+  cands.push({limit:13,items:[['Thirteen Orphans',13]],g:[...['1m9m','1p9p','1s9s'].map(z=>[z.slice(0,2),z.slice(2)]),CZW.split(''),['R','G','B']].map(z=>({t:'x',a:z.flatMap(c=>c===x?[c,c]:[c])}))})}
  const {suits,hon,allTH}=suitInfo();
  // seven pairs
- if(n===14&&Object.values(cnt).every(v=>v%2===0)){const it=[['Seven Pairs',4]];
+ if(n===14&&Object.values(cnt).every(v=>v%2===0)){const it=[['Seven Pairs',4]],g=czAll.flatMap(c=>Array.from({length:(cnt[c]||0)/2},()=>({t:'2',a:[c,c]})));
   if(suits.size===1&&!hon)it.push(['All one suit',7]);else if(suits.size===1&&hon)it.push(['Mixed one suit',3]);
   if(allTH&&suits.size>0&&hon)it.push(['Mixed Orphans',1]);
-  if(suits.size===0)cands.push({limit:10,items:[['All Honor Tiles',10]]});else cands.push({items:cond(it,false)})}
- for(const d of czDecomp(h)){const S=d.sets,P=S.filter(x=>x.t!=='c'),wp=P.filter(x=>CZW.includes(x.c)),dp=P.filter(x=>'RGB'.includes(x.c)),allP=P.length===4,allC=S.every(x=>x.t==='c');
+  if(suits.size===0)cands.push({limit:10,items:[['All Honor Tiles',10]],g});else cands.push({items:cond(it,false),g})}
+ for(const d of czDecomp(h)){const g=czGroups(d),S=d.sets,P=S.filter(x=>x.t!=='c'),wp=P.filter(x=>CZW.includes(x.c)),dp=P.filter(x=>'RGB'.includes(x.c)),allP=P.length===4,allC=S.every(x=>x.t==='c');
   const lim=[];if(wp.length===4)lim.push(['Great Winds',13]);if(S.filter(x=>x.t==='k').length===4)lim.push(['All Kongs',13]);
   if(suits.size===0)lim.push(['All Honor Tiles',10]);if(allP&&!hon&&h.every(czTerm))lim.push(['All Terminals',10]);
   if(allP&&o.cc&&(o.sd||o.pw))lim.push(['All Concealed Pong',10]);
   if(o.cc&&n===14&&suits.size===1&&!hon){const k=[...suits][0],q=c=>cnt[c+k]||0;if(q(1)>=3&&q(9)>=3&&[2,3,4,5,6,7,8].every(x=>q(x)>=1))lim.push(['Nine Gates',10])}
-  if(lim.length){lim.sort((a,b)=>b[1]-a[1]);cands.push({limit:lim[0][1],items:[lim[0]]});continue}
+  if(lim.length){lim.sort((a,b)=>b[1]-a[1]);cands.push({limit:lim[0][1],items:[lim[0]],g:lim[0][0]==='Nine Gates'?czGates(h):g});continue}
   const it=[];if(allC)it.push(['All in Chow',1]);if(allP)it.push(['All in Pong',3]);
   const sw3=wp.length===3&&CZW.includes(d.pair);
   if(dp.length===3)it.push(['Great Dragons',8]);else if(dp.length===2&&'RGB'.includes(d.pair))it.push(['Small Dragons',5]);else dp.forEach(()=>it.push(['Naga',1]));
@@ -641,49 +651,70 @@ function czScore(h,o){// o: sd, sw, rw (codes), cc, rob, last, sp(0/1/2), pw, fl
   if(suits.size===1&&!hon)it.push(['All one suit',7]);else if(suits.size===1&&hon&&!sw3)it.push(['Mixed one suit',3]);
   if(allTH&&hon&&suits.size>0)it.push(['Mixed Orphans',1]);
   if(P.some(x=>x.c===o.sw))it.push(['Angin Kursi',1]);if(P.some(x=>x.c===o.rw))it.push(['Angin Ronde',1]);
-  cands.push({items:cond(it,true),d})}
+  cands.push({items:cond(it,true),g})}
  if(!cands.length)return null;
  cands.forEach(c=>c.total=c.limit||c.items.reduce((s,x)=>s+x[1],0));
- cands.sort((a,b)=>b.total-a.total);return cands[0]}
-let cz={h:[],fl:[],sd:true,sw:'E',rw:'E',cc:false,rob:false,last:false,sp:0,pw:false,from:null};
-const czSort=h=>h.slice().sort((a,b)=>czAll.indexOf(a)-czAll.indexOf(b));
+ cands.sort((a,b)=>b.total-a.total);
+ if(o.sp)return{limit:13,total:13,items:[[o.sp===1?'Tangan Langit':'Tangan Bumi',13]],g:cands[0].g};
+ return cands[0]}
+/* Pengelompokan untuk tampilan: k kong, p pong, c chow, 2 pair, x bagian tangan khusus, s ubin lepas */
+const czSeq=c=>{const b=czNext(c);return[c,b,b&&czNext(b)]};
+function czGroups(d){return[...d.sets.map(x=>({t:x.t,a:x.t==='c'?czSeq(x.c):Array(x.t==='k'?4:3).fill(x.c)})).sort((a,b)=>czAll.indexOf(a.a[0])-czAll.indexOf(b.a[0])),{t:'2',a:[d.pair,d.pair]}]}
+function czGates(h){const k=h[0][1],c=czCount(h);for(const x of [1,1,1,2,3,4,5,6,7,8,9,9,9])c[x+k]--;const e=Object.keys(c).find(x=>c[x]>0);
+ return[{t:'x',a:Array(3).fill('1'+k)},{t:'x',a:[2,3,4,5,6,7,8].map(x=>x+k)},{t:'x',a:Array(3).fill('9'+k)},{t:'x',a:[e]}]}
+function czPartial(h){/* tangan belum jadi: cari susunan dengan set, lalu pair, terbanyak */
+ const cnt=czCount(h),out=[],memo={};for(const c of czAll)if(cnt[c]===4){out.push({t:'k',a:Array(4).fill(c)});cnt[c]=0}
+ const go=()=>{const c=czAll.find(x=>cnt[x]>0);if(!c)return{v:0,g:[]};const key=czAll.map(x=>cnt[x]||0).join('');if(memo[key])return memo[key];
+  let best=null;const go1=(t,a,v)=>{a.forEach(x=>cnt[x]--);const r=go();a.forEach(x=>cnt[x]++);if(!best||r.v+v>best.v)best={v:r.v+v,g:[{t,a},...r.g]}};
+  if(cnt[c]>=3)go1('p',[c,c,c],10);
+  const q=czIsH(c)?[]:czSeq(c);if(q.length&&q.every(x=>x&&cnt[x]>0))go1('c',q,10);
+  if(cnt[c]>=2)go1('2',[c,c],3);go1('s',[c],0);return memo[key]=best};
+ const g=go().g,lone=g.filter(x=>x.t==='s').flatMap(x=>x.a),first=x=>czAll.indexOf(x.a[0]);
+ return[...[...out,...g.filter(x=>x.t==='p'||x.t==='c')].sort((a,b)=>first(a)-first(b)),...g.filter(x=>x.t==='2'),...(lone.length?[{t:'s',a:lone}]:[])]}
+let cz={h:[],fl:[],sd:true,sw:'E',rw:'E',cc:false,rob:false,last:false,sp:0,pw:false,kc:{},from:null};
+/* kong tertutup? pilihan pemain (kc), kalau belum dipilih ikut "Tangan tertutup" */
+const czKc=c=>cz.kc[c]===undefined?cz.cc:cz.kc[c];
+const czQuads=()=>{const o=czCount(cz.h);return czAll.filter(c=>o[c]===4)};
+const czLbl=c=>({E:'Angin Timur',S:'Angin Selatan',W:'Angin Barat',N:'Angin Utara',R:'Naga Merah',G:'Naga Hijau',B:'Naga Putih'}[c]||(F2[c]?(FN.indexOf(c)<4?'Bunga ':'Musim ')+(FN.indexOf(c)%4+1):c[0]+' '+czNames[c[1]]));
 const czBtn=(v,inner,on,dis,lbl)=>`<button type="button" class="czt${on?' on':''}" data-a="cz" data-v="${v}"${dis?' disabled':''} aria-label="${lbl}">${inner}</button>`;
 const czNames={m:'Karakter',p:'Lingkaran',s:'Bambu'};
-function czInit(fromForm){/* from Catat skor: cara menang & angin diambil dari form */const g=gstate();cz={h:[],fl:[],sd:true,sw:'E',rw:CZW[g.wind]||'E',cc:false,rob:false,last:false,sp:0,pw:false,from:fromForm?'f':null};
+function czInit(fromForm){/* from Catat skor: cara menang & angin diambil dari form */const g=gstate();cz={h:[],fl:[],sd:true,sw:'E',rw:CZW[g.wind]||'E',cc:false,rob:false,last:false,sp:0,pw:false,kc:{},from:fromForm?'f':null};
  if(fromForm){cz.sd=fm.sd;if(fm.w>=0)cz.sw=CZW[swOf(fm.w,g)]}}
-function czHTML(){const cnt=czCount(cz.h),n=cz.h.length,full=n>=18,k=Math.max(0,n-14);
- const hand=n?czSort(cz.h).map(c=>czBtn('rm:'+c,tile(c),false,false,'Hapus '+c)).join(''):'<p class="czempty">Ketuk ubin di bawah untuk menambahkan.</p>';
- const fl=cz.fl.length?`<div class="czfl">${cz.fl.map(c=>czBtn('rf:'+c,tile(c),false,false,'Hapus bunga')).join('')}</div>`:'';
- let pick='';for(const s of CZS)pick+=`<div class="skl">${czNames[s]}</div><div class="czrow">${[1,2,3,4,5,6,7,8,9].map(x=>czBtn('add:'+x+s,tile(x+s),false,full||(cnt[x+s]||0)>=4,x+' '+czNames[s])).join('')}</div>`;
- pick+=`<div class="skl">Angin dan Naga</div><div class="czrow">${CZH.split('').map(c=>czBtn('add:'+c,tile(c),false,full||(cnt[c]||0)>=4,c)).join('')}</div>`;
- pick+=`<div class="skl">Bunga dan Musim</div><div class="czrow">${'JKLMTUVX'.split('').map(c=>czBtn('fl:'+c,tile(c),cz.fl.includes(c),false,'Bunga '+c)).join('')}</div>`;
+function czHTML(){const cnt=czCount(cz.h),n=cz.h.length,need=14+Math.min(4,czQuads().length),r=n>=14?czScore(cz.h,cz):null,G=r?r.g:czPartial(cz.h);
+ const nSet=G.filter(g=>'kpc'.includes(g.t)).length,nPair=G.filter(g=>g.t==='2').length;
+ const noAdd=c=>(cnt[c]||0)>=4||n>=18||(n>=need&&cnt[c]!==3);
+ const grp=g=>`<div class="czg${g.t==='s'?' lone':''}"><div class="czgt">${g.a.map(c=>czBtn('rm:'+c,tile(c),false,false,'Hapus '+czLbl(c))).join('')}</div>${g.t==='k'?`<div class="czk" role="group" aria-label="Kong ${czLbl(g.a[0])}">${[['0','Terbuka'],['1','Tertutup']].map(([v,l])=>{const on=czKc(g.a[0])===(v==='1');return `<button type="button" class="${on?'on':''}" data-a="cz" data-v="kc:${g.a[0]}:${v}" aria-pressed="${on}" aria-label="Kong ${l.toLowerCase()}">${l}</button>`}).join('')}</div>`:''}</div>`;
+ const hand=n?G.map(grp).join(''):'<p class="czempty">Ketuk ubin di bawah untuk menambahkan.</p>';
+ const fl=cz.fl.length?`<div class="skl">Bunga dan Musim (${cz.fl.length})</div><div class="czrow">${FN.split('').filter(c=>cz.fl.includes(c)).map(c=>czBtn('rf:'+c,tile(c),false,false,'Hapus '+czLbl(c))).join('')}</div>`:'';
+ let pick='';for(const s of CZS)pick+=`<div class="skl">${czNames[s]}</div><div class="czrow">${[1,2,3,4,5,6,7,8,9].map(x=>czBtn('add:'+x+s,tile(x+s),false,noAdd(x+s),czLbl(x+s))).join('')}</div>`;
+ const box=(t,list,f)=>`<div><div class="skl">${t}</div><div class="czrow">${list.split('').map(f).join('')}</div></div>`,hb=c=>czBtn('add:'+c,tile(c),false,noAdd(c),czLbl(c)),fb=c=>czBtn('fl:'+c,tile(c),cz.fl.includes(c),false,czLbl(c));
+ pick+=`<div class="czduo">${box('Angin',CZW,hb)}${box('Naga','RGB',hb)}</div><div class="czduo">${box('Bunga','JKLM',fb)}${box('Musim','TUVX',fb)}</div>`;
  const w4=(key,val)=>CZW.split('').map((c,i)=>seg('cz',key+':'+c,WC[i]+' '+WN[i],val===c)).join('');
- const r=n>=14?czScore(cz.h,cz):null;
  let res;
- if(n<14)res=`<div class="czres"><p class="czmsg">Pilih ${14-n} ubin lagi${n?'':' (14 ubin, ditambah 1 untuk setiap kong)'}.</p></div>`;
- else if(!r)res=`<div class="czres"><p class="czmsg">Ubin ini belum membentuk tangan menang. Periksa lagi ubinnya${k?', atau kong-nya':''}.</p></div>`;
+ if(!r)res=`<div class="czres" aria-live="polite">${n?`<p class="czmsg"><b>${nSet} dari 4 set · ${nPair?1:0} dari 1 pair</b></p>`:''}<p class="czmsg">${n<need?`Pilih ${need-n} ubin lagi${n?'.':' (14 ubin, ditambah 1 untuk setiap kong).'}`:'<span class="czwarn">Belum bisa menang.</span> Tangan harus terdiri dari <b>4 set dan 1 pair</b>, kecuali tangan khusus seperti Seven Pairs, Nine Gates, dan Thirteen Orphans.'}</p></div>`;
  else{const f=r.total,cap=Math.min(f,13);
   res=`<div class="czres" aria-live="polite"><div class="czbig"><b>${f}</b><span>faan${r.limit?' · limit':''}</span></div><ul>${r.items.map(([a,v])=>`<li><span>${a}</span><b>${v}</b></li>`).join('')}</ul>${f>13?'<p class="sknote">Lebih dari 13 faan dihitung <b>13</b> (batas maksimal).</p>':''}${f<3?'<p class="sknote czwarn">Kurang dari <b>3 faan</b>: belum cukup untuk menang.</p>':''}${cz.from==='f'&&f>=3?`<button type="button" class="skbtn go" data-a="cz" data-v="use">Pakai ${cap} faan di Catat skor</button>`:''}</div>`}
  const showPw=cz.cc&&!cz.sd&&n>=14;
- return `${res}<div class="skl">Tangan (${n}${k?` · ${k} kong`:''}) <button type="button" class="czclr" data-a="cz" data-v="clr"${n||cz.fl.length?'':' disabled'}>Hapus semua</button></div><div class="czhand">${hand}</div>${fl}
-<p class="sknote" style="margin-top:6px">Ketuk ubin di tangan untuk menghapusnya. Untuk kong, masukkan keempat ubinnya.</p>${pick}
+ return `${res}<div class="skl">Tangan (${n} ubin) <button type="button" class="czclr" data-a="cz" data-v="clr"${n||cz.fl.length?'':' disabled'}>Hapus semua</button></div><div class="czhand">${hand}</div>
+<p class="sknote" style="margin-top:6px">Ketuk ubin di tangan untuk menghapusnya. Untuk kong, masukkan keempat ubinnya, lalu pilih terbuka atau tertutup.</p>${fl}${pick}
 ${cz.from==='f'&&fm.w>=0?`<div class="skl">Dari Catat skor</div><p class="sknote czfrom">Pemenang <b>${esc(nm(fm.w))}</b> · Angin Kursi <b>${WN[CZW.indexOf(cz.sw)]}</b> · Angin Ronde <b>${WN[CZW.indexOf(cz.rw)]}</b> · <b>${cz.sd?'Ambil sendiri':'Buangan'}</b>. Untuk mengubahnya, kembali ke Catat skor.</p>`:`<div class="skl">Cara menang</div><div class="skrow">${seg('cz','sd:1','Ambil sendiri',cz.sd)}${seg('cz','sd:0','Buangan',!cz.sd)}</div>
 <div class="skl">Angin kursi pemenang</div><div class="skrow">${w4('sw',cz.sw)}</div>
 <div class="skl">Angin ronde</div><div class="skrow">${w4('rw',cz.rw)}</div>`}
 <div class="skl">Lainnya</div><div class="skrow">${seg('cz','cc','Tangan tertutup',cz.cc)}${cz.sd?'':seg('cz','rob','Merampas kong',cz.rob)}${seg('cz','last','Ubin terakhir',cz.last)}${showPw?seg('cz','pw','Buangan melengkapi pair',cz.pw):''}</div>
 <div class="skrow" style="margin-top:8px">${seg('cz','sp:1','Tangan Langit',cz.sp===1)}${seg('cz','sp:2','Tangan Bumi',cz.sp===2)}</div>`}
-function czAct(v){const [a,x]=v.split(':');
+function czAct(v){const [a,x,y]=v.split(':');
  if(a==='open'||a==='openf'){czInit(a==='openf');md='c';renderModal();return}
  if(a==='use'){const r=czScore(cz.h,cz);if(r&&r.total>=3){fm.f=Math.min(r.total,13);md='f';renderModal()}return}
  if(a==='add'&&cz.h.length<18&&(czCount(cz.h)[x]||0)<4)cz.h.push(x);
- else if(a==='rm'){const i=cz.h.indexOf(x);if(i>=0)cz.h.splice(i,1)}
+ else if(a==='rm'){const i=cz.h.indexOf(x);if(i>=0)cz.h.splice(i,1);delete cz.kc[x]}
+ else if(a==='kc'){/* satu kong terbuka = tangan tidak tertutup lagi */czQuads().forEach(c=>cz.kc[c]=czKc(c));cz.kc[x]=y==='1';if(y==='0')cz.cc=cz.pw=false}
  else if(a==='fl'){cz.fl=cz.fl.includes(x)?cz.fl.filter(y=>y!==x):[...cz.fl,x]}
  else if(a==='rf')cz.fl=cz.fl.filter(y=>y!==x);
- else if(a==='clr'){cz.h=[];cz.fl=[]}
+ else if(a==='clr'){cz.h=[];cz.fl=[];cz.kc={}}
  else if(a==='sd'){cz.sd=x==='1';if(cz.sd)cz.rob=false}else if(a==='sw')cz.sw=x;else if(a==='rw')cz.rw=x;
  else if(a==='sp')cz.sp=cz.sp===+x?0:+x;
- else if(['cc','rob','last','pw'].includes(a)){cz[a]=!cz[a];if(a==='rob'&&cz.rob)cz.sd=false}
- const pb=document.querySelector('.skpb');if(pb){pb.innerHTML=modalBody();const q=[...pb.querySelectorAll('[data-a=cz]')].find(b=>b.dataset.v===v&&!b.disabled);if(q&&a!=='add'&&a!=='rm')q.focus({preventScroll:true})}}
+ else if(['cc','rob','last','pw'].includes(a)){cz[a]=!cz[a];if(a==='rob'&&cz.rob)cz.sd=false;if(a==='cc'){if(cz.cc)cz.kc={};else{czQuads().forEach(c=>{if(cz.kc[c]===undefined)cz.kc[c]=true});cz.pw=false}}}
+ const pb=document.querySelector('.skpb');if(pb){const at=()=>[...pb.querySelectorAll('[data-a=cz]')].find(b=>b.dataset.v===v),b0=at(),y0=b0&&b0.getBoundingClientRect().top;pb.innerHTML=modalBody();const b1=at();/* ubin yang diketuk tetap di bawah jari */if(b1&&b0&&a!=='rm')pb.parentNode.scrollTop+=b1.getBoundingClientRect().top-y0;const q=b1&&!b1.disabled?b1:null;if(q&&a!=='add'&&a!=='rm')q.focus({preventScroll:true})}}
 const $=id=>document.getElementById(id);
 $('gref').addEventListener('click',doRefresh);
 const keyOf=b=>b?[b.dataset.a,b.dataset.i,b.dataset.v].join('|'):'';
