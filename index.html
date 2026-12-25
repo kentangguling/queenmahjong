@@ -391,23 +391,22 @@ span.skn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 .phrow input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}.phrow .skbtn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .phb.wait .skbtn{opacity:.5;pointer-events:none}.phb svg{flex:none}
 .phimg{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px}.phb .sknote{margin-top:10px}.phlg{display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid #ff9d3c;vertical-align:-1px;margin-right:4px}
-/* Kamera dengan penanda susunan: deretan ubin menyambung, 3 deret (tegak) atau 2 deret (.wide, mendatar).
-   .rot = mendatar di layar yang tetap tegak (putar otomatis mati): isinya yang diputar.
-   --W/--H = ukuran layar menurut isi, --u = lebar satu ubin, --c/--r = lebar/tinggi bingkai dalam ubin */
-.fcam{position:fixed;inset:0;z-index:70;background:#000;color:#fff;overflow:hidden;--vh:100vh;--W:100vw;--H:var(--vh);--c:6.3;--r:5.5;--u:min(calc((var(--W) - 24px)/var(--c)),calc((var(--H) - 286px)/var(--r)))}
+/* Kamera dengan penanda susunan: 2 deret ubin menyambung, selalu mendatar.
+   .rot = layar HP tetap tegak (putar otomatis mati): isinya yang diputar.
+   --W/--H = ukuran layar menurut isi, --u = lebar satu ubin, bingkai 9.3u x 3.6u */
+.fcam{position:fixed;inset:0;z-index:70;background:#000;color:#fff;overflow:hidden;--vh:100vh;--W:100vw;--H:var(--vh);--u:min(calc((var(--W) - 140px)/9.3),calc((var(--H) - 126px)/3.6))}
 @supports (height:100dvh){.fcam{--vh:100dvh}}
-.fcam.wide{--c:9.3;--r:3.6;--u:min(calc((var(--W) - 140px)/var(--c)),calc((var(--H) - 126px)/var(--r)))}.fcam.rot{--W:var(--vh);--H:100vw}
+.fcam.rot{--W:var(--vh);--H:100vw}
 .fcam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .camr{position:absolute;left:50%;top:50%;width:var(--W);height:var(--H);transform:translate(-50%,-50%)}.rot .camr{transform:translate(-50%,-50%) rotate(90deg)}
-.camt{position:absolute;z-index:2;left:16px;right:16px;top:14px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}.wide .camt{left:28px}
-.camt p{margin:0;font-size:17px;line-height:1.3;font-weight:700}.camt p small{display:block;font-size:14px;font-weight:500;color:#dfe8e3}.fcam .skbtn{flex:none;background:#24473a;border:0}
-.camf{position:absolute;left:50%;top:calc(50% - 47px);width:calc(var(--u)*var(--c));height:calc(var(--u)*var(--r));transform:translate(-50%,-50%);box-shadow:0 0 0 200vmax rgba(4,12,9,.5)}.wide .camf{left:calc((var(--W) - 112px)/2 + 7px);top:calc(50% + 10px)}
+.camt{position:absolute;z-index:2;left:28px;right:16px;top:14px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.camt p{margin:0;font-size:17px;line-height:1.3;font-weight:700}.camt p small{display:block;font-size:14px;font-weight:500;color:#dfe8e3}.camt .skbtn{flex:none;background:#24473a;border:0}
+.camf{position:absolute;left:calc((var(--W) - 112px)/2 + 7px);top:calc(50% + 10px);width:calc(var(--u)*9.3);height:calc(var(--u)*3.6);transform:translate(-50%,-50%);box-shadow:0 0 0 200vmax rgba(4,12,9,.5)}
 .cams{position:absolute;left:0;right:0;box-sizing:border-box;border:2px solid var(--faan);border-radius:10px;height:calc(var(--u)*1.7)}
 .cams i{position:absolute;box-sizing:border-box;top:calc(var(--u)*.155 - 2px);width:calc(var(--u)*.96);height:calc(var(--u)*1.39);border:1.5px solid rgba(255,255,255,.85);border-radius:5px;transition:border-color .15s}
 .cams i.o{border-color:transparent}.cams i.on{border:2.5px solid #45e08a}
-.camn{position:absolute;z-index:2;left:16px;right:16px;bottom:112px;margin:0;font-size:13px;line-height:1.35;color:#dfe8e3;text-align:center}.wide .camn{left:28px;right:140px;bottom:10px;text-align:left}
-.shut{position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);appearance:none;width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:var(--faan);background-clip:padding-box;box-shadow:inset 0 0 0 3px #0a1b15;cursor:pointer;padding:0}.wide .shut{left:auto;right:20px;bottom:auto;top:50%;transform:translateY(-50%)}.shut:disabled{opacity:.35}.shut:focus-visible{outline:3px solid var(--faan);outline-offset:3px}
-.fcam .camo{position:absolute;z-index:2;right:16px;bottom:36px}.wide .camo{bottom:14px}.fcam:not(.up) .camo{display:none}
+.camn{position:absolute;z-index:2;left:28px;right:118px;bottom:10px;margin:0;font-size:13px;line-height:1.35;color:#dfe8e3}
+.shut{position:absolute;z-index:2;right:20px;top:50%;transform:translateY(-50%);appearance:none;width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:var(--faan);background-clip:padding-box;box-shadow:inset 0 0 0 3px #0a1b15;cursor:pointer;padding:0}.shut:disabled{opacity:.35}.shut:focus-visible{outline:3px solid var(--faan);outline-offset:3px}
 /* Admin: tombol ke halaman aturan, lalu daftar aturan dengan sakelar aktif/nonaktif */
 .arul,.rsw{display:flex;align-items:center;gap:14px;color:var(--ink);background:var(--card)}
 .arul{margin-top:28px;border-radius:18px;padding:16px 18px;text-decoration:none}.arul>i{font-style:normal;font-weight:700;font-size:20px;color:var(--faan)}
@@ -959,22 +958,19 @@ async function phDraw(photo,r){const m=await createImageBitmap(photo,{imageOrien
  return c.toDataURL('image/jpeg',.8)}
 async function phFile(file){if(!file)return;const id=++phN,me=cz;cz.ph={s:'wait'};czDraw();let ph;
  try{file=new Blob([await file.arrayBuffer()],{type:file.type});/* salinan di memori: kolom file dikosongkan setelah ini */const r=await phRead(file).catch(()=>phRead(file));for(const t of r.t)t.un=t.score<.72||t.gap<.05;
-  if(!r.t.length)ph={s:'none'};else{const h=[],fl=[];let over=0;for(const t of r.t.slice().sort((a,b)=>b.score-a.score)){const c=t.label;if(FN.includes(c)){fl.includes(c)?over++:fl.push(c)}else if(h.length<18&&(czCount(h)[c]||0)<4)h.push(c);else over++}
+  if(r.t.length<3&&r.t.every(t=>t.un))ph={s:'none'}/* satu-dua ubin yang tidak yakin = salah lihat, mis. serat kayu meja */;else{const h=[],fl=[];let over=0;for(const t of r.t.slice().sort((a,b)=>b.score-a.score)){const c=t.label;if(FN.includes(c)){fl.includes(c)?over++:fl.push(c)}else if(h.length<18&&(czCount(h)[c]||0)<4)h.push(c);else over++}
    ph={s:'ok',n:h.length,f:fl.length,over,un:r.t.filter(t=>t.un).length,img:await phDraw(file,r),h,fl}}}catch(e){ph={s:'err'}}
  if(id!==phN||cz!==me)return;if(ph.s==='ok'){cz.h=ph.h;cz.fl=ph.fl;cz.kc={}}cz.ph=ph;if(md==='c')czDraw()}
 /* Kamera di dalam halaman dengan penanda susunan. Penanda hanya panduan: ubin tetap dibaca walaupun tidak pas */
-const CAMR={wide:[9,[7,7]],up:[6,[5,5,4]]};let camL=false;/* tempat per deret, lalu berapa yang wajib di tiap deret (jumlah 14); sisanya ruang kosong di ujung deret, tanpa kotak */
+const CAMN=9,CAMK=7,FW=9.3,FH=3.6;/* 2 deret: 9 tempat per deret, 7 berkotak (jumlah 14), 2 sisanya ruang kosong di ujung */
 let phNo=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),camOff=null;
 async function phCam(){if(camOff)return;const o=document.createElement('div');let str=null,tm=null,done=false;o.className='fcam';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Foto ubin');
- let slots=[],els=[],rot=false,FW=6.3,FH=5.5,seen='';
- o.innerHTML=`<video playsinline muted autoplay></video><div class="camr"><div class="camf" aria-hidden="true"></div>
+ const slots=[0,1].flatMap(j=>Array.from({length:CAMN},(_,i)=>({x:.15+i,y:1.9*j+.155})));let rot=false;
+ o.innerHTML=`<video playsinline muted autoplay></video><div class="camr"><div class="camf" aria-hidden="true">${[0,1].map(j=>`<div class="cams" style="top:calc(var(--u)*${1.9*j})">${Array.from({length:CAMN},(_,i)=>`<i${i>=CAMK?' class="o"':''} style="left:calc(var(--u)*${(i+.17).toFixed(2)} - 2px)"></i>`).join('')}</div>`).join('')}</div>
 <div class="camt"><p role="status">Membuka kamera…</p><button type="button" class="skbtn sm" data-c="x">Tutup</button></div>
-<p class="camn">Urutan bebas. Ubin ke-4 kong, bunga dan musim: taruh di ujung deret yang kosong.</p><button type="button" class="shut" data-c="s" aria-label="Ambil foto" disabled></button><button type="button" class="skbtn sm camo" data-c="o"></button></div>`;
- const v=o.querySelector('video'),say=o.querySelector('.camt p'),sh=o.querySelector('.shut');
- const lay=()=>{const up=innerHeight>innerWidth,wide=!up||camL,k=wide+'/'+up;if(k===seen)return;seen=k;rot=up&&wide;o.className='fcam'+(wide?' wide':'')+(rot?' rot':'')+(up?' up':'');const [n,rw]=CAMR[wide?'wide':'up'];FW=n+.3;FH=1.9*rw.length-.2;
-  slots=rw.flatMap((m,j)=>Array.from({length:n},(_,i)=>({x:.15+i,y:1.9*j+.155,o:i>=m})));
-  o.querySelector('.camf').innerHTML=rw.map((m,j)=>`<div class="cams" style="top:calc(var(--u)*${(1.9*j).toFixed(1)})">${Array.from({length:n},(_,i)=>`<i${i>=m?' class="o"':''} style="left:calc(var(--u)*${(i+.17).toFixed(2)} - 2px)"></i>`).join('')}</div>`).join('');
-  els=o.querySelectorAll('.cams i');o.querySelector('.camo').textContent=wide?'Portrait':'Landscape'};
+<p class="camn">Urutan bebas. Ubin ke-4 kong, bunga dan musim: taruh di ujung deret yang kosong.</p><button type="button" class="shut" data-c="s" aria-label="Ambil foto" disabled></button></div>`;
+ const v=o.querySelector('video'),say=o.querySelector('.camt p'),sh=o.querySelector('.shut'),els=o.querySelectorAll('.cams i');
+ const lay=()=>{rot=innerHeight>innerWidth;o.classList.toggle('rot',rot)};
  const off=()=>{if(done)return;done=true;camOff=null;clearInterval(tm);if(str)str.getTracks().forEach(t=>t.stop());o.remove();document.removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',hid);removeEventListener('resize',lay);const b=document.querySelector('.phrow [data-v=cam]');if(b)b.focus({preventScroll:true})};
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();off()}else if(e.key==='Tab'){e.preventDefault();const q=[...o.querySelectorAll('button:not(:disabled)')];q[(q.indexOf(document.activeElement)+1)%q.length].focus()}},hid=()=>{if(document.hidden)off()};
  /* bingkai + tepi m ubin, dari piksel layar ke piksel video (object-fit: cover); hasilnya selalu tegak seperti yang dilihat pemain */
@@ -986,8 +982,8 @@ async function phCam(){if(camOff)return;const o=document.createElement('div');le
   const q=(ax,ay,bx,by,p)=>{const a=[];for(let j=Math.max(0,(ay+.5)*u|0);j<Math.min(H,(by+.5)*u);j++)for(let i=Math.max(0,(ax+.5)*u|0);i<Math.min(W,(bx+.5)*u);i++){const n=(j*W+i)*4;a.push(Math.min(d[n],d[n+1],d[n+2]))}a.sort((m,n)=>m-n);return a[a.length*p|0]||0};
   const lim=Math.min(...Array.from({length:Math.round((FH+.2)/1.9)+1},(_,j)=>q(0,1.9*j-.3,FW,1.9*j-.02,.4)))*1.6+20;let n=0;
   slots.forEach((t,i)=>{const on=q(t.x+.12,t.y+.12,t.x+.84,t.y+1.27,.6)>lim&&q(t.x+.2,t.y-.32,t.x+.76,t.y-.2,.5)<lim&&q(t.x+.2,t.y+1.59,t.x+.76,t.y+1.71,.5)<lim;els[i].classList.toggle('on',on);if(on)n++});
-  const m=n>=14?'Sudah pas. Tekan tombol foto.':n?`${n} dari 14 ubin sudah pas.<small>Tidak harus sempurna, foto tetap bisa diambil.</small>`:'Jajarkan ubin di dalam deretan.<small>Pegang HP lurus di atas ubin.</small>';if(say.innerHTML!==m)say.innerHTML=m};
- o.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='x'){off();return}if(b.dataset.c==='o'){camL=!camL;lay();look();return}
+  const m=n>=14?'Sudah pas. Tekan tombol foto.':n?`${n} dari 14 ubin sudah pas.<small>Tidak harus sempurna, foto tetap bisa diambil.</small>`:'Jajarkan ubin di dalam deretan.<small>Pegang HP mendatar, lurus di atas ubin.</small>';if(say.innerHTML!==m)say.innerHTML=m};
+ o.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='x'){off();return}
   const c=grab(.6).canvas;off();c.toBlob(f=>phFile(f),'image/jpeg',.93)});
  camOff=off;lay();addEventListener('resize',lay);document.body.appendChild(o);document.addEventListener('keydown',key,true);document.addEventListener('visibilitychange',hid);o.querySelector('[data-c=x]').focus();
  try{str=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}}});if(done){str.getTracks().forEach(t=>t.stop());return}
