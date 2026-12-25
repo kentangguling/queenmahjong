@@ -748,8 +748,13 @@ const defSt=()=>({g:gid(),names:['Pemain 1','Pemain 2','Pemain 3','Pemain 4'],st
 const parseSt=j=>{try{if(!(j&&Array.isArray(j.names)&&j.names.length>=2&&j.names.length<=4&&Array.isArray(j.rounds)))return null;const st=defSt();if(typeof j.g==='string'&&j.g)st.g=j.g.slice(0,16);st.names=j.names.map(x=>String(x).slice(0,14));st.start=0;st.rp=['none','win','windraw'].includes(j.rp)?j.rp:'win';st.d0=Number.isInteger(+j.d0)&&+j.d0>=0&&+j.d0<j.names.length?+j.d0:0;const n0=j.names.length,ix=(x,lo)=>Number.isInteger(+x)&&+x>=lo&&+x<n0;st.rounds=j.rounds.filter(r=>r&&Array.isArray(r.dl)&&r.dl.length===n0&&r.dl.every(Number.isFinite)&&(r.t==='d'||(ix(r.w,0)&&ix(r.d,-1)&&+r.d!==+r.w&&Number.isFinite(+r.f)))).map(r=>({id:typeof r.id==='string'&&r.id?r.id.slice(0,16):gid(),t:r.t==='d'?'d':'w',w:+r.w,d:+r.d,f:+r.f,dl:r.dl.map(Number)}));const n=st.names.length;let ps=Array.isArray(j.pos)&&j.pos.length===n?j.pos.map(Number):null;if(!ps||!ps.every(x=>Number.isInteger(x)&&x>=0&&x<4)||new Set(ps).size!==n||!ps.includes(0))ps=st.names.map((_,i)=>(i-st.d0+n)%n);st.pos=ps;st.rounds.forEach(r=>{if(r.t==='w'&&r.w>=0&&r.w<n)r.dl=st.names.map((_,k)=>k===r.w?r.f:k===r.d?-1:0)});return st}catch(e){return null}};
 const loadLocal=()=>{let j=null;try{j=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}return parseSt(j)||defSt()};
 const RK='mj_meja2_v1';let role=null,code='',ver='',srv=null,q=[],sync='idle',hd=[];
-try{const p=JSON.parse(localStorage.getItem(RK)||'null');if(p&&p.r==='meja'){role='meja';code=/^[A-Z0-9]{4,8}$/.test(p.c)?p.c:'';ver=String(p.v||'');srv=parseSt(p.s);q=Array.isArray(p.q)?p.q.filter(o=>o&&typeof o.t==='string'):[];hd=Array.isArray(p.h)?p.h.filter(o=>o&&o.r&&Array.isArray(o.n)):[]}}catch(e){}
-if(role&&!srv)srv=loadLocal();
+/* Meja diingat dua kali: sessionStorage = meja di tab ini, localStorage = meja terakhir di HP ini (untuk tab baru).
+   Tanpa itu, tab lama yang masih terbuka menimpa meja yang baru dimasuki di tab lain */
+const rkGet=k=>{try{const p=JSON.parse(window[k].getItem(RK)||'null');return p&&p.r==='meja'?p:null}catch(e){return null}};
+const take=p=>{role='meja';code=/^[A-Z0-9]{4,8}$/.test(p.c)?p.c:'';ver=String(p.v||'');srv=parseSt(p.s)||loadLocal();q=Array.isArray(p.q)?p.q.filter(o=>o&&typeof o.t==='string'):[];hd=Array.isArray(p.h)?p.h.filter(o=>o&&o.r&&Array.isArray(o.n)):[]};
+{const p=rkGet('sessionStorage')||rkGet('localStorage');if(p)take(p)}
+/* Jam server (header Date), supaya batas waktu tetap benar walaupun jam HP salah */
+let skew=0;const now=()=>Date.now()+skew,tick=r=>{const d=Date.parse(r.headers.get('date'))-Date.now();if(Number.isFinite(d))skew=Math.abs(d)<5000?0:d;return r};
 const clone=x=>JSON.parse(JSON.stringify(x));
 function applyOp(s,o){if(o.t==='new'){return parseSt(o.s)||s}
  if(o.g&&o.g!==s.g)return s;
@@ -762,7 +767,8 @@ const endOf=v=>{const n=+String(v||'').split('-')[0];return n>1e12?n:0};
 const fmtEnd=t=>{if(!t)return'';const d=new Date(t),hm=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?hm:d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+', '+hm};
 let endMsg='';
 let st=role?view():loadLocal();
-const persist=()=>{try{role?localStorage.setItem(RK,JSON.stringify({r:role,c:code,v:ver,s:srv,q,h:hd})):localStorage.removeItem(RK);localStorage.setItem(SK,JSON.stringify(role?st:st))}catch(e){}};
+/* left = kode meja yang baru ditinggalkan; catatan meja lain (dari tab lain) tidak ikut dihapus */
+const persist=left=>{try{if(role){const j=JSON.stringify({r:role,c:code,v:ver,s:srv,q,h:hd});localStorage.setItem(RK,j);sessionStorage.setItem(RK,j)}else{const p=rkGet('localStorage');if(!p||p.c===left)localStorage.removeItem(RK);sessionStorage.removeItem(RK)}localStorage.setItem(SK,JSON.stringify(role?st:st))}catch(e){}};
 const sv=persist;
 function act(o){o.g=st.g;if(o.t!=='name'&&o.t!=='del')und=null;if(!code){srv=applyOp(clone(srv),o)}else{if(o.t==='name'){/* jangan ganti perubahan yang sedang dikirim, nanti huruf terakhir ikut terhapus */const l=q[q.length-1];if(q.length>sent&&l&&l.t==='name'&&l.i===o.i)q.pop()}q.push(o)}st=view();persist();flushSoon()}
 /* Terima keadaan meja x dari server (HP lain sudah menyimpan lebih dulu). Ronde dari HP ini yang belum terkirim ditahan di hd, bukan dibuang atau
@@ -833,7 +839,6 @@ let hn=((history.state||{}).d)|0,trav=false,hT=null;
 const hsync=()=>{clearTimeout(hT);hT=setTimeout(()=>{if(trav)return;const d=lvl();while(hn<d)history.pushState({d:++hn},'');if(hn>d){const n=hn-d;hn=d;trav=true;history.go(-n);setTimeout(()=>{if(trav){trav=false;hsync()}},500)}})};
 addEventListener('popstate',e=>{hn=((e.state||{}).d)|0;if(trav)trav=false;else for(let l=lvl();l>hn;){lvUp();const m=lvl();if(m>=l)break;l=m}hsync()});
 function renderGame(){setTimeout(gref);md=null;hsync();document.body.style.overflow='';
- if(role&&code&&endOf(ver)&&Date.now()>endOf(ver)){ended();return}
  if(role)$('lede').textContent=`Meja berlaku sampai ${fmtEnd(endOf(ver))||'-'}. Semua yang bergabung bisa mencatat skor. Tekan Perbarui skor di bawah untuk melihat skor terbaru dari HP lain.`;else $('lede').textContent='Gabung ke meja permainan dengan kode atau QR dari admin Queen Mahjong.';
  const ov='<div class="skov" id="skov" hidden></div>';
  const fresh=role&&!st.rounds.length&&st.names.every((x,i)=>x==='Pemain '+(i+1));
@@ -842,8 +847,9 @@ function renderGame(){setTimeout(gref);md=null;hsync();document.body.style.overf
  else $('list').innerHTML=`<h2 class="grp">Gabung meja</h2><div class="lb">
 <div class="lbc"><h3>Masukkan kode meja</h3><p class="sknote" id="lbmsg" role="status">${endMsg||'Kode meja dan QR code diberikan oleh <b>admin Queen Mahjong</b>, misalnya lewat WhatsApp. Scan QR-nya, atau ketik kodenya di sini.'}</p><label class="skl" for="jcode" style="display:block">Kode meja</label><div class="jrow"><input id="jcode" class="jin" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: QM4K" enterkeyhint="go"><button type="button" class="skbtn go" data-a="join">Gabung</button></div><p class="sknote jmsg" id="jmsg" aria-live="polite"></p></div></div>${ov}`;
  endMsg=''}
-function toLobby(m){role=null;code='';ver='';q=[];hd=[];und=null;srv=defSt();st=view();persist();clearTimeout(pollT);endMsg=m;if(cur==='main')renderGame();else gref()}
-function ended(){toLobby(`<b>Meja ${esc(code)} sudah berakhir</b> (waktunya habis atau ditutup admin). Minta kode meja baru dari admin.`)}
+function toLobby(m){const c0=code;role=null;code='';ver='';q=[];hd=[];und=null;srv=defSt();st=view();persist(c0);clearTimeout(pollT);endMsg=m;if(cur==='main')renderGame();else gref()}
+function ended(){const p=rkGet('localStorage');if(p&&p.c&&p.c!==code){/* HP ini sudah masuk ke meja lain di tab lain: lanjut ke meja itu */take(p);und=null;fm=fm0();sync='ok';st=view();persist();if(cur==='main'){renderGame();poll()}else gref();return}
+ toLobby(`<b>Meja ${esc(code)} sudah berakhir</b> (waktunya habis atau ditutup admin). Minta kode meja baru dari admin.`)}
 /* Ronde yang ditahan (hd): tanya pemain dulu */
 const rTxt=(r,n)=>r.t==='d'?'Seri':`${esc(n[r.w].trim()||'Pemain '+(r.w+1))} menang · ${r.f} faan · ${r.d<0?'ambil sendiri':'buangan '+esc(n[r.d].trim()||'Pemain '+(r.d+1))}`;
 let hb=null;/* jendela yang terbuka sebelum pertanyaan muncul */
@@ -861,7 +867,9 @@ async function leave(force){const me=lv={},ref=()=>{const e=$('skk');if(e)e.inne
  if(!force&&hd.length){heldShow();return}
  if(!force&&code&&q.length){me.w=1;ref();const ok=await drain();if(lv!==me||md!=='k'||!role)return;if(!ok){lv={x:1};ref();return}}
  toLobby(code&&`<b>Sudah keluar dari meja ${esc(code)}.</b> Masukkan kode meja yang baru, atau ${esc(code)} untuk kembali.`);window.scrollTo(0,0)}
-setInterval(()=>{if(role&&code&&endOf(ver)&&Date.now()>endOf(ver))ended()},30000);
+/* waktunya habis menurut HP ini: tanya server dulu, meja hanya ditinggalkan kalau memang sudah tidak ada */
+let chkB=false;const chkEnd=async()=>{if(chkB||!role||!code||!endOf(ver)||now()<=endOf(ver))return;chkB=true;const c0=code;try{const {st:c}=await getMeja(code,ver);if(c===404&&code===c0&&!busy)ended()}catch(e){}chkB=false};
+setInterval(chkEnd,30000);
 const waText=(c,t)=>`Kode meja Queen Mahjong: *${c}*${t?`\nBerlaku sampai ${fmtEnd(t)}.`:''}\nBuka link ini untuk bergabung:\n${joinUrl(c)}`;
 const waUrl=(c,t)=>'https://wa.me/?text='+encodeURIComponent(waText(c,t));
 async function shareQR(c,t){const cv=document.createElement('canvas'),q2=qrcode(0,'M');q2.addData(joinUrl(c));q2.make();const n=q2.getModuleCount(),sz=12,pad=48,W=n*sz+pad*2,H=W+150;cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -893,19 +901,21 @@ const flushSoon=()=>{clearTimeout(flushT);flushT=setTimeout(flush,150)};
 const drain=async()=>{const end=Date.now()+8000;let n=0;while(role&&q.length&&Date.now()<end){if(!busy){if(n++&&(sync==='err'||sync==='off'))break;sync='idle';clearTimeout(flushT);flush()}await new Promise(r=>setTimeout(r,80))}return!q.length};
 /* paling lama 10 detik, supaya tidak menunggu terus saat internet sangat lambat */
 const fetch10=(u,o)=>{const c=new AbortController();setTimeout(()=>c.abort(),1e4);return fetch(u,{...o,signal:c.signal})};
-const api=(body)=>fetch10('/api/meja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const api=(body)=>fetch10('/api/meja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(tick);
 async function flush(){if(busy||!role||!code)return;if(!q.length){setSync('ok');return}
  busy=true;const c0=code,n=sent=q.length,ns=view();let retry=0;
  try{const r=await api({c:code,base:ver,s:ns}),d=r.status===200||r.status===409?await r.json():null;if(code!==c0)throw 0;/* sudah keluar atau pindah meja: abaikan */
   if(r.status===200){srv=ns;ver=String(d.v);q=q.slice(n);sync='ok';lastAt=Date.now()}
   else if(r.status===409){const x=parseSt(d.s);if(x)adopt(x,String(d.v));retry=1}
-  else if(r.status===404){busy=false;sent=0;ended();return}
+  else if(r.status===404){const g=await getMeja(c0,ver);if(code!==c0)throw 0;if(g.st===404){busy=false;sent=0;ended();return}sync='err';retry=4000}
   else if(r.status===503)sync='off';
   else{sync='err';retry=4000}
  }catch(e){if(code===c0){sync='err';retry=4000}}
  busy=false;sent=0;st=view();persist();refreshAll();heldShow();
  if(retry===1)flushSoon();else if(retry){clearTimeout(flushT);flushT=setTimeout(flush,retry)}else if(q.length)flushSoon()}
-async function getMeja(c,v){const r=await fetch10('/api/meja?c='+encodeURIComponent(c)+(v?'&v='+encodeURIComponent(v):''),{cache:'no-store'});return{st:r.status,d:r.status===200?await r.json():null}}
+/* 404 sebelum waktunya habis: tanya sekali lagi, supaya satu jawaban server yang salah tidak membuat HP keluar dari meja */
+async function getMeja(c,v,again){const r=tick(await fetch10('/api/meja?c='+encodeURIComponent(c)+(v?'&v='+encodeURIComponent(v):''),{cache:'no-store'}));
+ if(r.status===404&&!again&&!(endOf(v)&&now()>endOf(v))){await new Promise(k=>setTimeout(k,1500));return getMeja(c,v,true)}return{st:r.status,d:r.status===200?await r.json():null}}
 async function poll(manual){clearTimeout(pollT);if(!role||!code||cur!=='main'||document.hidden||refreshing)return;const v0=ver,c0=code;refreshing=true;setSync(sync);
  try{const {st:c,d}=await getMeja(code,ver);if(code!==c0)throw 0;
   if(c===200){const x=parseSt(d.s);if(x&&!busy&&ver===v0){adopt(x,String(d.v));st=view();persist();refreshAll();heldShow()}lastAt=Date.now();if(!q.length)sync='ok'}
@@ -1170,8 +1180,11 @@ $('list').addEventListener('input',e=>{if(cur!=='main')return;const t=e.target;i
 const order=['umum','limit','lain'];let cur=null,indOn=false,lastRule='umum',pendJoin=null;
 const moveInd=()=>{const a=document.querySelector('.tabs a[aria-current=page]:not(.tplay)'),i=document.querySelector('.tabs .ind');if(!a||!i)return;i.style.width=a.offsetWidth+'px';i.style.height=a.offsetHeight+'px';i.style.transform='translate('+a.offsetLeft+'px,'+a.offsetTop+'px)';if(!indOn){indOn=true;requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.add('on')))}};
 const AK='mj_admin_v1';let adm={pin:'',list:[]},admJam=1,admNew=null,admBusy=false,aqc=null;
-try{const p=JSON.parse(localStorage.getItem(AK)||'null');if(p){adm.list=Array.isArray(p.list)?p.list.filter(x=>x&&/^[A-Z0-9]{4,8}$/.test(x.c)):[]}}catch(e){}
-const admSave=()=>{try{localStorage.setItem(AK,JSON.stringify({list:adm.list}))}catch(e){}};
+/* Daftar meja selalu dibaca lagi sebelum diubah (f), karena tab lain di HP ini mungkin baru menambah meja */
+const admRd=()=>{try{const p=JSON.parse(localStorage.getItem(AK)||'null');return p&&Array.isArray(p.list)?p.list.filter(x=>x&&/^[A-Z0-9]{4,8}$/.test(x.c)):[]}catch(e){return adm.list}};adm.list=admRd();
+const admSave=(f=l=>l)=>{adm.list=f(admRd());try{localStorage.setItem(AK,JSON.stringify({list:adm.list}))}catch(e){}};
+const admList=()=>adm.list.length?`<div class="tlist">${adm.list.slice().sort((a,b)=>a.t-b.t).map(admRow).join('')}</div>`:'<p class="sknote">Belum ada meja aktif yang dibuat dari HP ini.</p>';
+addEventListener('storage',e=>{if(e.key===AK&&adm.pin){adm.list=admRd();const a=$('alist');if(a)a.innerHTML=admList()}});
 const HARI=[1,2,3];
 /* Halaman aturan (#admin-aturan, asub): sakelar per aturan, langsung disimpan satu per satu supaya urutannya tidak tertukar */
 let asub=false,rbusy=false,rstT=null;
@@ -1192,21 +1205,21 @@ async function saveRules(){if(rbusy)return;rbusy=true;const pin=adm.pin;let bad=
  rq.clear();ruleView();rstat(bad,'bad');/* sakelar kembali ke keadaan yang tersimpan */
  if(cur==='admin'&&!adm.pin){history.replaceState(null,'','#admin');show();$('amsg').textContent=bad}else if(!asub)alert('Perubahan aturan belum tersimpan. '+bad)}
 const admRow=t=>`<div class="trow"><span class="tc">${esc(t.c)}</span><span class="ti"><b>${esc(t.n||'Meja')}</b>sampai ${fmtEnd(t.t)}</span><a class="skbtn sm wa" href="${waUrl(t.c,t.t)}" target="_blank" rel="noopener" aria-label="Kirim kode ${esc(t.c)} lewat WhatsApp">WA</a><button type="button" class="skbtn sm" data-a="aqr" data-v="${esc(t.c)}">QR</button><button type="button" class="skbtn sm" data-a="atutup" data-v="${esc(t.c)}">Tutup</button></div>`;
-function renderAdmin(msg){if(cur!=='admin'||asub)return;/* sudah pindah halaman sebelum server menjawab */md=null;hsync();document.body.style.overflow='';adm.list=adm.list.filter(t=>t.t>Date.now());admSave();
+function renderAdmin(msg){if(cur!=='admin'||asub)return;/* sudah pindah halaman sebelum server menjawab */md=null;hsync();document.body.style.overflow='';if(adm.pin)admSave(l=>l.filter(t=>t.t>now()));
  const ov='<div class="skov" id="skov" hidden></div>';
  if(!adm.pin){$('lede').textContent='Khusus admin Queen Mahjong.';$('list').innerHTML=`<div class="lb adm"><div class="lbc"><h3>Masuk admin</h3><label class="skl" for="apin">Password admin</label><div class="jrow"><input id="apin" class="pin" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" enterkeyhint="go"><button type="button" class="skbtn go" data-a="alogin">Masuk</button></div><p class="sknote jmsg" id="amsg" aria-live="polite">${esc(msg||'')}</p></div></div>${ov}`;return}
  $('lede').textContent='Buat meja untuk pelanggan, lalu kirim kode atau QR-nya lewat WhatsApp.';
- const nw=admNew&&admNew.t>Date.now()?`<div class="newt"><h3>Meja baru siap</h3><div class="qrw"><div class="qrbox">${qrSVG(joinUrl(admNew.c))}</div><div class="qrt"><p class="qrcode">${esc(admNew.c)}</p><p class="sknote">${esc(admNew.n||'Meja')}<br>Berlaku sampai <b>${fmtEnd(admNew.t)}</b></p></div></div>
+ const nw=admNew&&admNew.t>now()?`<div class="newt"><h3>Meja baru siap</h3><div class="qrw"><div class="qrbox">${qrSVG(joinUrl(admNew.c))}</div><div class="qrt"><p class="qrcode">${esc(admNew.c)}</p><p class="sknote">${esc(admNew.n||'Meja')}<br>Berlaku sampai <b>${fmtEnd(admNew.t)}</b></p></div></div>
 <div class="shr2"><a class="skbtn wa" href="${waUrl(admNew.c,admNew.t)}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><button type="button" class="skbtn" data-a="ashare" data-v="${esc(admNew.c)}">Bagikan gambar QR</button><button type="button" class="skbtn" data-a="ajoin" data-v="${esc(admNew.c)}">Masuk ke meja ini</button></div></div>`:'';
  $('list').innerHTML=`<div class="adm"><h2 class="grp">Buat meja baru</h2><div class="lbc">
 <label class="skl" for="anama">Nama meja (opsional, hanya terlihat di HP admin)</label><input id="anama" class="lbl" maxlength="24" placeholder="Contoh: Meja 2 / Pak Budi" autocomplete="off">
 <div class="skl">Batas waktu</div><div class="skrow">${HARI.map(j=>`<button type="button" class="skbtn${admJam===j?' on':''}" data-a="ajam" data-v="${j}" aria-pressed="${admJam===j}">${j} hari</button>`).join('')}</div>
 <p class="sknote">Meja tertutup otomatis <b>${admJam} hari</b> (${admJam*24} jam) setelah dibuat. Paling lama 3 hari. Skor di meja itu ikut terhapus.</p>
 <button type="button" class="skbtn go" data-a="abuat"${admBusy?' disabled':''}>${admBusy?'Membuat…':'Buat meja'}</button><p class="sknote jmsg" id="amsg" aria-live="polite">${esc(msg||'')}</p></div>${nw}
-<h2 class="grp">Meja aktif</h2>${adm.list.length?`<div class="tlist">${adm.list.slice().sort((a,b)=>a.t-b.t).map(admRow).join('')}</div>`:'<p class="sknote">Belum ada meja aktif yang dibuat dari HP ini.</p>'}
+<h2 class="grp">Meja aktif</h2><div id="alist">${admList()}</div>
 <a class="arul" href="#admin-aturan"><span class="rn"><b>Aturan yang dipakai</b><span id="arst">${offTxt()}</span></span><i aria-hidden="true">→</i></a>
 <button type="button" class="czlink leave" data-a="alogout">Keluar dari admin</button></div>${ov}`}
-const admApi=b=>fetch('/api/meja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const admApi=b=>fetch('/api/meja',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(tick);
 async function admAct(a,v){const m=t=>{const e=$('amsg');if(e)e.textContent=t};
  if(a==='alogin'){const pin=($('apin')||{}).value||'';if(!pin)return m('Masukkan password.');m('Memeriksa…');
   try{const r=await admApi({a:'cek',pin});if(cur!=='admin')return;if(r.ok){adm.pin=pin;admSave();renderAdmin()}else m(r.status===503?'Password admin belum diatur di Vercel (ADMIN_PASSWORD).':'Password salah.')}catch(e){m('Tidak ada koneksi internet.')}return}
@@ -1214,13 +1227,13 @@ async function admAct(a,v){const m=t=>{const e=$('amsg');if(e)e.textContent=t};
  if(a==='ajam'){admJam=+v;const nm=($('anama')||{}).value;renderAdmin();if(nm)$('anama').value=nm;return}
  if(a==='abuat'){if(admBusy)return;const n=(($('anama')||{}).value||'').trim().slice(0,24);admBusy=true;renderAdmin();$('anama').value=n;let msg='';
   try{const r=await admApi({a:'buat',pin:adm.pin,jam:admJam*24,s:defSt()});const d=await r.json().catch(()=>({}));
-   if(r.ok){const t=endOf(d.v);admNew={c:d.c,t,n};adm.list.push(admNew);admSave()}
+   if(r.ok){const t=endOf(d.v);admNew={c:d.c,t,n};admSave(l=>[...l.filter(x=>x.c!==d.c),admNew])}
    else if(r.status===401){adm.pin='';admSave();msg='Password sudah diganti. Masuk lagi dengan password baru.'}
    else msg=r.status===503?(d.error==='nopin'?'Password admin belum diatur di Vercel.':'Penyimpanan meja belum aktif.'):'Gagal membuat meja. Coba lagi.'}catch(e){msg='Tidak ada koneksi internet.'}
   admBusy=false;renderAdmin(msg);const nw=!msg&&$('list').querySelector('.newt');if(nw)nw.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(a==='atur'){rq.set(v,!aktif(v));drawRules();saveRules();return}
  if(a==='atutup'){if(!confirm('Tutup meja '+v+' sekarang? Skor di meja ini akan terhapus.'))return;
-  try{const r=await admApi({a:'tutup',pin:adm.pin,c:v});if(r.ok){adm.list=adm.list.filter(t=>t.c!==v);if(admNew&&admNew.c===v)admNew=null;admSave();renderAdmin('Meja '+v+' sudah ditutup.')}else if(r.status===401){adm.pin='';admSave();renderAdmin('Password sudah diganti. Masuk lagi.')}else m('Gagal menutup meja.')}catch(e){m('Tidak ada koneksi internet.')}return}
+  try{const r=await admApi({a:'tutup',pin:adm.pin,c:v});if(r.ok){admSave(l=>l.filter(t=>t.c!==v));if(admNew&&admNew.c===v)admNew=null;renderAdmin('Meja '+v+' sudah ditutup.')}else if(r.status===401){adm.pin='';admSave();renderAdmin('Password sudah diganti. Masuk lagi.')}else m('Gagal menutup meja.')}catch(e){m('Tidak ada koneksi internet.')}return}
  if(a==='aqr'){const t=adm.list.find(x=>x.c===v);if(!t)return;aqc=t;md='aq';renderModal();return}
  if(a==='ashare'){const t=adm.list.find(x=>x.c===v)||admNew;if(t)shareQR(t.c,t.t);return}
  if(a==='ajoin'){location.hash='#meja='+v;return}}
